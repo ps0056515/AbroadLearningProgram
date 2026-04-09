@@ -1,0 +1,4 @@
+# GMAT & GRE Practice Portal
+# Python 3.9+  —  stdlib only (no extra packages needed)
+# server.py uses only: http.server, socketserver, sqlite3, threading, urllib
+# Run with: python server.py --ollama http://<your-ollama-ip>:11434

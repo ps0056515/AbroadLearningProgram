@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GMAT & GRE Portal</title>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════════════════════ */
+:root{
+  --bg:#f0f4f8;--surface:#ffffff;--surface2:#f8fafc;--surface3:#f1f5f9;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --primary:#4f46e5;--primary-h:#4338ca;--primary-l:#eef2ff;--primary-m:#c7d2fe;
+  --success:#059669;--success-l:#ecfdf5;--success-m:#a7f3d0;
+  --warn:#d97706;--warn-l:#fffbeb;--warn-m:#fde68a;
+  --danger:#dc2626;--danger-l:#fef2f2;--danger-m:#fecaca;
+  --purple:#7c3aed;--purple-l:#f5f3ff;--purple-m:#ddd6fe;
+  --text:#0f172a;--text2:#475569;--text3:#94a3b8;--text4:#cbd5e1;
+  --sidebar:220px;--topbar:56px;
+  --r:12px;--r-sm:8px;--r-xs:6px;
+  --sh:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.04);
+  --sh-lg:0 10px 25px rgba(0,0,0,.1),0 4px 8px rgba(0,0,0,.05);
+  --sh-xl:0 20px 40px rgba(0,0,0,.14);
+}
+[data-theme=dark]{
+  --bg:#0b0f1a;--surface:#141b2d;--surface2:#1a2236;--surface3:#1e2a3a;
+  --border:#1e3a5f;--border2:#234876;
+  --primary:#818cf8;--primary-h:#6366f1;--primary-l:#1e2060;--primary-m:#312e81;
+  --success-l:#022c22;--success-m:#065f46;
+  --warn-l:#2d1a00;--warn-m:#78350f;
+  --danger-l:#2d0a0a;--danger-m:#7f1d1d;
+  --purple-l:#1e1040;--purple-m:#4c1d95;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#475569;--text4:#334155;
+  --sh:0 1px 3px rgba(0,0,0,.4);--sh-md:0 4px 12px rgba(0,0,0,.4);--sh-lg:0 10px 25px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;
+  background:var(--bg);color:var(--text);min-height:100vh;
+  transition:background .25s,color .25s;overflow-x:hidden}
+h1{font-size:2rem;font-weight:800;letter-spacing:-.04em;line-height:1.2}
+h2{font-size:1.4rem;font-weight:700;letter-spacing:-.02em}
+h3{font-size:1rem;font-weight:600}
+p{line-height:1.7;color:var(--text2)}
+a{color:var(--primary);text-decoration:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:99px}
+*:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+/* ── Layout ── */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;
+  z-index:50;transition:transform .25s ease}
+.sidebar-logo{padding:18px 20px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px}
+.logo-icon{width:32px;height:32px;background:var(--primary);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;font-weight:800}
+.logo-text{font-size:1rem;font-weight:800;letter-spacing:-.02em}
+.logo-text span{color:var(--primary)}
+.sidebar-nav{flex:1;padding:12px 0;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;margin:1px 8px;
+  border-radius:var(--r-sm);cursor:pointer;font-size:.875rem;font-weight:500;color:var(--text2);
+  transition:all .15s;border:none;background:none;width:calc(100% - 16px);text-align:left}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--primary-l);color:var(--primary);font-weight:600}
+.nav-item .nav-icon{width:18px;height:18px;flex-shrink:0;opacity:.7}
+.nav-item.active .nav-icon{opacity:1}
+.nav-section-label{padding:12px 20px 4px;font-size:.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--text3)}
+.sidebar-footer{padding:12px 8px;border-top:1px solid var(--border)}
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:var(--topbar);background:var(--surface);border-bottom:1px solid var(--border);
+  padding:0 24px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:40}
+.topbar-title{font-size:1rem;font-weight:700;color:var(--text)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.content{padding:24px;flex:1}
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .content{padding:16px}
+}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;
+  border-radius:var(--r-sm);font-size:.875rem;font-weight:600;cursor:pointer;border:none;
+  transition:all .15s;text-decoration:none;white-space:nowrap;line-height:1}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-h)}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border)}
+.btn-outline:hover{background:var(--surface2);border-color:var(--border2)}
+.btn-ghost{background:transparent;color:var(--text2);border:none;padding:8px}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{opacity:.9}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warn{background:var(--warn);color:#fff}
+.btn-lg{padding:13px 28px;font-size:.95rem;border-radius:var(--r)}
+.btn-sm{padding:5px 12px;font-size:.78rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.btn-icon{width:34px;height:34px;padding:0;border-radius:var(--r-sm)}
+.btn-icon.round{border-radius:50%}
+
+/* ── Cards ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh)}
+.card-p{padding:20px}
+.card-hover{cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.card-hover:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+
+/* ── Inputs ── */
+.input{width:100%;padding:9px 13px;border:1.5px solid var(--border);border-radius:var(--r-sm);
+  background:var(--surface);color:var(--text);font-size:.875rem;transition:border .15s}
+.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.input-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.input-group label{font-size:.82rem;font-weight:600;color:var(--text2)}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;
+  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.badge-easy{background:var(--success-l);color:var(--success)}
+.badge-medium{background:var(--warn-l);color:var(--warn)}
+.badge-hard{background:var(--danger-l);color:var(--danger)}
+.badge-blue{background:var(--primary-l);color:var(--primary)}
+.badge-purple{background:var(--purple-l);color:var(--purple)}
+.badge-gray{background:var(--surface3);color:var(--text3)}
+
+/* ── Stats Tiles ── */
+.stat-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;box-shadow:var(--sh)}
+.stat-tile .st-val{font-size:2rem;font-weight:800;line-height:1;margin-bottom:3px}
+.stat-tile .st-lbl{font-size:.72rem;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.stat-tile .st-sub{font-size:.78rem;color:var(--text3);margin-top:6px}
+.stat-tile.accent-blue .st-val{color:var(--primary)}
+.stat-tile.accent-green .st-val{color:var(--success)}
+.stat-tile.accent-orange .st-val{color:var(--warn)}
+.stat-tile.accent-purple .st-val{color:var(--purple)}
+
+/* ── Progress bar ── */
+.prog-bar{height:7px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .5s ease}
+
+/* ── Table ── */
+.data-table{width:100%;border-collapse:collapse;font-size:.875rem}
+.data-table th{padding:10px 14px;text-align:left;border-bottom:2px solid var(--border);
+  font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+.data-table td{padding:11px 14px;border-bottom:1px solid var(--border);color:var(--text2)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--surface2)}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;
+  align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:var(--surface);border-radius:var(--r);padding:28px;
+  max-width:540px;width:94%;box-shadow:var(--sh-xl);max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+
+/* ── Provider cards ── */
+.provider-card{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;
+  cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:10px}
+.provider-card:hover{border-color:var(--primary)}
+.provider-card.active{border-color:var(--primary);background:var(--primary-l)}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════════ */
+.dash-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:900px){.dash-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.dash-grid{grid-template-columns:1fr 1fr}}
+.today-plan{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:24px}
+.plan-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.plan-item:last-child{border-bottom:none}
+.plan-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .2s}
+.plan-check.done{background:var(--success);border-color:var(--success)}
+.plan-info{flex:1}
+.plan-title{font-size:.875rem;font-weight:600;margin-bottom:2px}
+.plan-sub{font-size:.75rem;color:var(--text3)}
+.weak-area{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.weak-area:last-child{border-bottom:none}
+.weak-name{font-size:.875rem;font-weight:500;min-width:160px}
+.weak-pct{font-size:.85rem;font-weight:700;min-width:38px;text-align:right}
+
+/* ── Score estimate ring ── */
+.score-ring{display:inline-flex;align-items:center;justify-content:center;position:relative}
+.score-ring svg{transform:rotate(-90deg)}
+.ring-label{position:absolute;text-align:center}
+.ring-val{font-size:1.6rem;font-weight:900;line-height:1;color:var(--primary)}
+.ring-sub{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3)}
+
+/* ═══════════════════════════════════════════════════════════
+   DRILL MODE
+═══════════════════════════════════════════════════════════ */
+.concept-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.concept-row:last-child{border-bottom:none}
+.concept-name{font-size:.875rem;font-weight:500;flex:0 0 190px}
+.concept-acc{font-size:.82rem;font-weight:700;min-width:44px;text-align:right}
+.section-tab{padding:7px 16px;border-radius:var(--r-sm);font-size:.82rem;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);transition:all .15s}
+.section-tab.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ═══════════════════════════════════════════════════════════
+   EXAM / PRACTICE SCREEN
+═══════════════════════════════════════════════════════════ */
+.exam-wrap{display:flex;flex-direction:column;height:calc(100vh - var(--topbar))}
+.exam-hdr{background:var(--surface);border-bottom:1px solid var(--border);
+  padding:10px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.exam-body{flex:1;overflow-y:auto;padding:24px}
+.exam-ftr{background:var(--surface);border-top:1px solid var(--border);
+  padding:13px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.q-counter{font-size:.82rem;font-weight:700;color:var(--text2)}
+.q-counter span{color:var(--primary);font-size:1rem}
+.qtimer{font-size:1.2rem;font-weight:800;letter-spacing:.05em;font-variant-numeric:tabular-nums;
+  min-width:64px;text-align:center}
+.qtimer.warn{color:var(--danger);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.flag-btn svg{fill:none;stroke:var(--text3);transition:fill .2s,stroke .2s}
+.flag-btn.flagged svg{fill:var(--warn);stroke:var(--warn)}
+.question-card{max-width:740px;margin:0 auto;animation:slideIn .2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
+.q-meta{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.q-type-badge{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r-xs);
+  padding:2px 9px;font-size:.72rem;font-weight:700;color:var(--text2)}
+.source-tag{font-size:.68rem;padding:2px 8px;border-radius:99px;font-weight:700}
+.source-bank{background:var(--success-l);color:var(--success)}
+.source-ai{background:var(--purple-l);color:var(--purple)}
+.passage-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;margin-bottom:18px;font-size:.875rem;line-height:1.8;color:var(--text2);
+  max-height:260px;overflow-y:auto}
+.stem{font-size:.95rem;line-height:1.75;margin-bottom:18px;font-weight:500;color:var(--text)}
+.ds-statements{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);
+  padding:14px 18px;margin-bottom:18px;display:flex;flex-direction:column;gap:9px}
+.ds-stmt{font-size:.875rem;line-height:1.6}
+.qty-compare{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;margin-bottom:18px;align-items:center}
+.qty-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center}
+.qty-box .qty-label{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-bottom:6px}
+.qty-box .qty-value{font-size:1.05rem;font-weight:600;font-family:monospace}
+.qty-vs{font-size:1.1rem;font-weight:800;color:var(--text3);text-align:center}
+.choices{display:flex;flex-direction:column;gap:9px}
+.choice{display:flex;align-items:flex-start;gap:12px;padding:13px 16px;
+  border:1.5px solid var(--border);border-radius:var(--r);cursor:pointer;
+  transition:all .15s;background:var(--surface);font-size:.875rem;line-height:1.6}
+.choice:hover{border-color:var(--primary);background:var(--primary-l)}
+.choice.selected{border-color:var(--primary);background:var(--primary-l)}
+.choice.correct{border-color:var(--success)!important;background:var(--success-l)!important}
+.choice.wrong{border-color:var(--danger)!important;background:var(--danger-l)!important}
+.choice.reveal-correct{border-color:var(--success)!important;background:var(--success-l)!important}
+.choice-letter{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;
+  flex-shrink:0;transition:all .15s;color:var(--text3)}
+.choice.selected .choice-letter{background:var(--primary);border-color:var(--primary);color:#fff}
+.choice.correct .choice-letter,.choice.reveal-correct .choice-letter{background:var(--success);border-color:var(--success);color:#fff}
+.choice.wrong .choice-letter{background:var(--danger);border-color:var(--danger);color:#fff}
+.choice-text{flex:1;color:var(--text)}
+.explanation{margin-top:18px;padding:18px;border-radius:var(--r);
+  border:1px solid var(--border);background:var(--surface2);animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.exp-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.exp-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.exp-icon.correct{background:var(--success-l);color:var(--success)}
+.exp-icon.wrong{background:var(--danger-l);color:var(--danger)}
+.explanation p{font-size:.85rem;line-height:1.8;white-space:pre-wrap;color:var(--text2)}
+.ftr-prog{flex:1;max-width:180px}
+.ftr-pct{font-size:.68rem;color:var(--text3);margin-bottom:3px}
+.error-box{background:var(--danger-l);border:1px solid var(--danger);border-radius:var(--r);
+  padding:16px 18px;color:var(--danger);font-size:.875rem;margin-bottom:16px}
+.loading-card{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:280px;gap:14px;color:var(--text3)}
+.spinner{width:34px;height:34px;border:3px solid var(--border);border-top-color:var(--primary);
+  border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Nav panel ── */
+.nav-panel{position:fixed;top:0;right:0;height:100vh;width:270px;background:var(--surface);
+  border-left:1px solid var(--border);box-shadow:var(--sh-xl);z-index:200;
+  display:flex;flex-direction:column;transform:translateX(100%);transition:transform .25s}
+.nav-panel.open{transform:translateX(0)}
+.nav-dots-grid{display:flex;flex-wrap:wrap;gap:8px}
+.nav-dot{width:36px;height:36px;border-radius:var(--r-xs);border:1.5px solid var(--border);
+  background:var(--surface2);font-size:.78rem;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;color:var(--text2)}
+.nav-dot.current{border-color:var(--primary);background:var(--primary);color:#fff}
+.nav-dot.answered{border-color:var(--success);background:var(--success-l);color:var(--success)}
+.nav-dot.wrong-ans{border-color:var(--danger);background:var(--danger-l);color:var(--danger)}
+.nav-dot.flagged-dot{border-color:var(--warn);background:var(--warn-l);color:var(--warn)}
+
+/* ═══════════════════════════════════════════════════════════
+   RESULTS SCREEN
+═══════════════════════════════════════════════════════════ */
+.result-hero{text-align:center;padding:32px 0 24px}
+.result-score{font-size:4rem;font-weight:900;color:var(--primary);line-height:1}
+.result-label{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);margin-top:4px}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+.breakdown-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.breakdown-row:last-child{border-bottom:none}
+.breakdown-type{font-size:.85rem;font-weight:600;flex:0 0 140px}
+.breakdown-bar-wrap{flex:1;height:7px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.breakdown-bar{height:100%;border-radius:99px;transition:width .8s ease}
+.breakdown-score{font-size:.85rem;font-weight:700;min-width:38px;text-align:right;color:var(--text2)}
+
+/* ── Review in results ── */
+.review-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:18px;margin-bottom:12px;border-left:4px solid var(--border)}
+.review-item.correct-r{border-left-color:var(--success)}
+.review-item.wrong-r{border-left-color:var(--danger)}
+.review-toggle{cursor:pointer;display:flex;align-items:center;gap:6px;
+  font-size:.82rem;color:var(--primary);font-weight:600;margin-top:10px}
+
+/* ═══════════════════════════════════════════════════════════
+   ANALYTICS SCREEN
+═══════════════════════════════════════════════════════════ */
+.analytics-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+@media(max-width:800px){.analytics-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.analytics-grid{grid-template-columns:1fr}}
+.chart-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chart-bar-label{font-size:.82rem;font-weight:500;flex:0 0 130px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chart-bar-track{flex:1;height:20px;background:var(--surface3);border-radius:var(--r-xs);overflow:hidden;position:relative}
+.chart-bar-fill{height:100%;border-radius:var(--r-xs);display:flex;align-items:center;
+  padding-left:8px;font-size:.72rem;font-weight:700;color:#fff;transition:width .7s ease}
+.chart-bar-pct{font-size:.78rem;font-weight:700;min-width:38px;text-align:right;color:var(--text2)}
+
+/* ─── History log ─── */
+.hist-item{display:flex;align-items:center;gap:10px;padding:11px 14px;
+  border-bottom:1px solid var(--border);font-size:.82rem}
+.hist-item:last-child{border-bottom:none}
+.hist-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hist-q{flex:1;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-badge{flex-shrink:0}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM
+═══════════════════════════════════════════════════════════ */
+.mock-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;
+  font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;
+  background:var(--danger-l);color:var(--danger);border:1px solid var(--danger-m)}
+.section-timer{font-size:1.4rem;font-weight:800;letter-spacing:.06em;font-variant-numeric:tabular-nums;
+  min-width:80px;text-align:center;color:var(--text)}
+.section-timer.warn{color:var(--danger);animation:pulse 1s infinite}
+.section-timer.critical{color:var(--danger);animation:pulse .5s infinite}
+.mock-progress-track{height:5px;background:var(--border);border-radius:99px;overflow:hidden;flex:1;max-width:240px}
+.mock-progress-fill{height:100%;background:var(--danger);border-radius:99px;transition:width .5s ease}
+.section-break{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:calc(100vh - var(--topbar));text-align:center;padding:40px 24px}
+.section-break-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:40px;max-width:520px;width:100%;box-shadow:var(--sh-lg)}
+.break-timer{font-size:3rem;font-weight:900;color:var(--primary);font-variant-numeric:tabular-nums;
+  letter-spacing:.05em;margin:16px 0}
+.section-card{border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;
+  margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;transition:all .15s;background:var(--surface)}
+.section-card:hover{border-color:var(--primary);background:var(--primary-l)}
+.section-card.selected-order{border-color:var(--primary);background:var(--primary-l)}
+.order-num{width:26px;height:26px;border-radius:50%;background:var(--primary);color:#fff;
+  font-size:.78rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.mock-score-card{background:linear-gradient(135deg,var(--primary) 0%,var(--purple) 100%);
+  color:#fff;border-radius:var(--r);padding:28px;text-align:center;margin-bottom:20px}
+.mock-composite{font-size:4.5rem;font-weight:900;line-height:1}
+.mock-composite-lbl{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;opacity:.8;margin-top:4px}
+.section-score-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border)}
+.section-score-row:last-child{border-bottom:none}
+.gre-score-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.gre-score-cell{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;text-align:center;box-shadow:var(--sh)}
+.gre-score-val{font-size:2.4rem;font-weight:900;color:var(--primary);line-height:1}
+.gre-score-lbl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-top:4px}
+.mock-history-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);font-size:.85rem}
+.mock-history-row:last-child{border-bottom:none}
+.nav-dot.mock-answered{border-color:var(--primary-m);background:var(--primary-l);color:var(--primary)}
+
+/* ─── Theme toggle ─── */
+.theme-toggle{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--border);
+  background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--text2);font-size:.9rem;transition:all .15s}
+.theme-toggle:hover{background:var(--primary-l);color:var(--primary)}
+
+/* ─── Misc ─── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+.gap-8{gap:8px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+.row{display:flex;align-items:center;gap:10px}
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-state svg{margin-bottom:12px;opacity:.4}
+.section-badge{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--primary);background:var(--primary-l);padding:2px 9px;border-radius:99px}
+.cost-pill{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:99px;
+  background:var(--success-l);color:var(--success)}
+.cost-pill.moderate{background:var(--warn-l);color:var(--warn)}
+.cost-pill.expensive{background:var(--danger-l);color:var(--danger)}
+.provider-logo{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+
+/* ─── Onboarding / empty home ─── */
+.hero-card{background:linear-gradient(135deg,var(--primary) 0%,var(--purple) 100%);
+  border-radius:var(--r);padding:32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.hero-card::after{content:'';position:absolute;right:-40px;top:-40px;width:200px;height:200px;
+  background:rgba(255,255,255,.07);border-radius:50%}
+.hero-title{font-size:1.6rem;font-weight:800;margin-bottom:6px}
+.hero-sub{font-size:.9rem;opacity:.85;margin-bottom:20px}
+.quick-stat{background:rgba(255,255,255,.15);border-radius:var(--r-sm);padding:12px 16px;
+  backdrop-filter:blur(4px)}
+.quick-stat-val{font-size:1.5rem;font-weight:800;line-height:1}
+.quick-stat-lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin-top:2px}
+</style>
+</head>
+<body>
+<!-- ── Sidebar (persistent) ── -->
+<div class="app-shell">
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">G</div>
+    <div class="logo-text">GMAT<span>&GRE</span></div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Study</div>
+    <button class="nav-item active" onclick="nav('dashboard')" id="nav-dashboard">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" onclick="nav('drill')" id="nav-drill">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l6.91-1.01z"/></svg>
+      Drill by Topic
+    </button>
+    <button class="nav-item" onclick="nav('test')" id="nav-test">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Practice Test
+    </button>
+    <button class="nav-item" onclick="nav('mock')" id="nav-mock">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Mock Exam
+    </button>
+    <div class="nav-section-label">Review</div>
+    <button class="nav-item" onclick="nav('history')" id="nav-history">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z" rx="2"/><line x1="9" y1="9" x2="15" y2="9"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="15" x2="12" y2="15"/></svg>
+      Question Log
+    </button>
+    <button class="nav-item" onclick="nav('analytics')" id="nav-analytics">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Analytics
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="nav-item" onclick="showSettingsModal()" id="nav-settings">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </div>
+</nav>
+
+<!-- ── Main content ── -->
+<div class="main" id="main">
+  <header class="topbar">
+    <div class="row gap-8">
+      <button class="btn btn-ghost btn-icon" id="sidebar-toggle" onclick="toggleSidebar()" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="topbar-title" id="page-title">Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="provider-pill" style="font-size:.75rem;color:var(--text3)"></span>
+      <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </div>
+  </header>
+  <div class="content" id="page-content"></div>
+</div>
+</div>
+
+<!-- ── Nav panel (question navigator during exam) ── -->
+<div id="nav-overlay" onclick="closeNavigator()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:199;backdrop-filter:blur(2px)"></div>
+<div id="nav-panel" class="nav-panel">
+  <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+    <h3>Navigator</h3>
+    <button class="btn btn-ghost btn-icon" onclick="closeNavigator()">✕</button>
+  </div>
+  <div style="padding:18px;overflow-y:auto;flex:1">
+    <div id="nav-dots-container" class="nav-dots-grid"></div>
+    <div style="margin-top:18px;display:flex;flex-direction:column;gap:6px;font-size:.78rem;color:var(--text2)">
+      <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></div>Current</div>
+      <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--success-l);border:1.5px solid var(--success)"></div>Correct</div>
+      <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--danger-l);border:1.5px solid var(--danger)"></div>Wrong</div>
+      <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--warn-l);border:1.5px solid var(--warn)"></div>Flagged</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════════════════════════ */
+const EXAMS = {
+  GMAT:{ label:'GMAT Focus Edition', icon:'🎯', sections:['QUANT','VERBAL','DI'] },
+  GRE: { label:'GRE General Test',   icon:'📐', sections:['QUANT','VERBAL'] }
+};
+const SECTIONS = {
+  GMAT:{
+    QUANT: { label:'Quantitative', icon:'Σ',   desc:'Problem Solving & Data Sufficiency', types:['PS','DS'], weights:[0.6,0.4] },
+    VERBAL:{ label:'Verbal',       icon:'📖', desc:'Reading Comp, Critical Reasoning, Sentence Correction', types:['RC','CR','SC'], weights:[0.35,0.35,0.3] },
+    DI:    { label:'Data Insights',icon:'📊', desc:'Two-Part, Graph Interp, Table Analysis', types:['TPA','GI','TA'], weights:[0.4,0.3,0.3] }
+  },
+  GRE:{
+    QUANT: { label:'Quantitative',icon:'Σ',   desc:'Quantitative Comparison & Problem Solving', types:['QC','PS'], weights:[0.5,0.5] },
+    VERBAL:{ label:'Verbal',      icon:'📖', desc:'Text Completion, Sentence Equivalence, RC', types:['TC','SE','RC'], weights:[0.35,0.3,0.35] }
+  }
+};
+const CONCEPTS = {
+  'GMAT-QUANT': ['Number Properties','Fractions & Decimals','Percents','Algebra','Inequalities','Word Problems','Rate & Work','Geometry','Coordinate Geometry','Statistics','Probability','Combinatorics'],
+  'GMAT-VERBAL':['Main Idea','Inference','Strengthen','Weaken','Assumption','Flaw','Bold-Face','Subject-Verb Agreement','Parallelism','Modifiers','Pronouns','Verb Tense'],
+  'GMAT-DI':    ['Data Tables','Graph Reading','Percentage Change','Trend Analysis','Two-Part Algebra','Two-Part Logic'],
+  'GRE-QUANT':  ['Arithmetic','Algebra','Geometry','Data Analysis','Word Problems','Number Theory'],
+  'GRE-VERBAL': ['Vocabulary in Context','Text Completion 1-blank','Text Completion 2-blank','Text Completion 3-blank','Sentence Equivalence','Reading Comprehension']
+};
+/* Real exam section configs */
+const MOCK_SECTIONS = {
+  GMAT: {
+    QUANT:  { label:'Quantitative',  icon:'Σ',   questions:21, timeSecs:2700, types:['PS','DS'],       weights:[0.6,0.4],  desc:'21 questions · 45 min' },
+    VERBAL: { label:'Verbal',        icon:'📖', questions:23, timeSecs:2700, types:['RC','CR','SC'],   weights:[0.35,0.35,0.3], desc:'23 questions · 45 min' },
+    DI:     { label:'Data Insights', icon:'📊', questions:20, timeSecs:2700, types:['TPA','GI','TA'],  weights:[0.4,0.3,0.3], desc:'20 questions · 45 min' }
+  },
+  GRE: {
+    /* MST: two stages per subject. Stage 2 difficulty set after Stage 1 result. */
+    QUANT_1:  { label:'Quantitative – Stage 1', icon:'Σ',   questions:12, timeSecs:1260, types:['QC','PS'], weights:[0.5,0.5], stage:1, subject:'QUANT', desc:'12 questions · 21 min' },
+    VERBAL_1: { label:'Verbal – Stage 1',       icon:'📖', questions:12, timeSecs:1080, types:['TC','SE','RC'], weights:[0.35,0.3,0.35], stage:1, subject:'VERBAL', desc:'12 questions · 18 min' },
+    QUANT_2:  { label:'Quantitative – Stage 2', icon:'Σ',   questions:15, timeSecs:1560, types:['QC','PS'], weights:[0.5,0.5], stage:2, subject:'QUANT', desc:'15 questions · 26 min' },
+    VERBAL_2: { label:'Verbal – Stage 2',       icon:'📖', questions:15, timeSecs:1380, types:['TC','SE','RC'], weights:[0.35,0.3,0.35], stage:2, subject:'VERBAL', desc:'15 questions · 23 min' }
+  }
+};
+/* GMAT section order (default; user can reorder) */
+const GMAT_DEFAULT_ORDER = ['QUANT','VERBAL','DI'];
+/* Break time between GMAT sections */
+const BREAK_SECS = 600; // 10 minutes
+
+const DS_CHOICES=[
+  'A) Statement (1) ALONE is sufficient, but statement (2) alone is not sufficient.',
+  'B) Statement (2) ALONE is sufficient, but statement (1) alone is not sufficient.',
+  'C) BOTH statements TOGETHER are sufficient, but NEITHER alone is sufficient.',
+  'D) EACH statement ALONE is sufficient.',
+  'E) Statements (1) and (2) TOGETHER are NOT sufficient.'
+];
+const QC_CHOICES=[
+  'A) Quantity A is greater.',
+  'B) Quantity B is greater.',
+  'C) The two quantities are equal.',
+  'D) The relationship cannot be determined from the information given.'
+];
+const PROVIDERS={
+  local:        {name:'Local Model',  logo:'🖥️', cost:'$0/unlimited',    costClass:''},
+  claude_haiku: {name:'Claude Haiku', logo:'🟠', cost:'~$0.001/Q',        costClass:''},
+  claude_sonnet:{name:'Claude Sonnet',logo:'🟤', cost:'~$0.005/Q',        costClass:'moderate'},
+  openai:       {name:'GPT-4o Mini',  logo:'🟢', cost:'~$0.0005/Q',       costClass:''},
+  gemini:       {name:'Gemini Flash', logo:'🔵', cost:'Free (1500/day)',   costClass:''},
+  groq:         {name:'Groq Llama3',  logo:'🟣', cost:'Free (14400/day)', costClass:''}
+};
+const TYPE_LABELS={PS:'Problem Solving',DS:'Data Sufficiency',RC:'Reading Comp',CR:'Critical Reasoning',
+  SC:'Sentence Correction',TPA:'Two-Part Analysis',GI:'Graph Interpretation',TA:'Table Analysis',
+  QC:'Quantitative Comparison',TC:'Text Completion',SE:'Sentence Equivalence'};
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════════════════════ */
+function loadSettings(){ try{return JSON.parse(localStorage.getItem('gmat_settings')||'{}');}catch{return {};} }
+function saveSettings(s){ localStorage.setItem('gmat_settings',JSON.stringify(s)); }
+let CFG={
+  activeProvider:'claude_haiku', bankEnabled:true, targetExam:'GMAT', targetScore:700,
+  local:        {baseUrl:'http://localhost:11434', model:'llama3', format:'ollama_generate', key:''},
+  claude_haiku: {key:'', model:'claude-3-5-haiku-20241022'},
+  claude_sonnet:{key:'', model:'claude-3-5-sonnet-20241022'},
+  openai:       {key:'', model:'gpt-4o-mini'},
+  gemini:       {key:''},
+  groq:         {key:''},
+  ...loadSettings()
+};
+// Server-injected Ollama URL always wins over stale localStorage value.
+// window.__OLLAMA_URL__ is set by server.py when --ollama flag is passed.
+if(window.__OLLAMA_URL__ && window.__OLLAMA_URL__ !== 'http://localhost:11434'){
+  if(!CFG.local) CFG.local={};
+  CFG.local.baseUrl = window.__OLLAMA_URL__;
+  // Also update localStorage so subsequent page loads are consistent
+  saveSettings(CFG);
+}
+function getActiveKey(){
+  if(CFG.activeProvider==='local') return CFG.local?.baseUrl||'';
+  return (CFG[CFG.activeProvider]||{}).key||'';
+}
+function updateProviderPill(){
+  const p=document.getElementById('provider-pill');
+  if(p){ const pr=PROVIDERS[CFG.activeProvider]; p.textContent=pr?`${pr.logo} ${pr.name}`:''; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STUDENT ID  (anonymous per-browser)
+═══════════════════════════════════════════════════════════ */
+function getStudentId(){
+  let id=localStorage.getItem('gmat_student_id');
+  if(!id){id=crypto.randomUUID?crypto.randomUUID():('s'+Date.now());localStorage.setItem('gmat_student_id',id);}
+  return id;
+}
+const STUDENT_ID=getStudentId();
+
+/* ═══════════════════════════════════════════════════════════
+   SERVER API HELPERS
+═══════════════════════════════════════════════════════════ */
+const IS_SERVER = window.location.protocol!=='file:';
+
+async function apiProgressPost(exam, section, entry){
+  if(!IS_SERVER) return;
+  try{
+    await fetch('/api/progress',{method:'POST',
+      headers:{'Content-Type':'application/json','X-Student-ID':STUDENT_ID},
+      body:JSON.stringify({exam,section,entry})});
+  }catch{}
+}
+async function apiProgressGet(mode='stats'){
+  if(!IS_SERVER) return null;
+  try{
+    const r=await fetch(`/api/progress?mode=${mode}`,{headers:{'X-Student-ID':STUDENT_ID}});
+    return r.ok? await r.json(): null;
+  }catch{return null;}
+}
+async function apiBankSave(exam, section, q){
+  if(!IS_SERVER) return;
+  try{
+    await fetch('/api/bank/save',{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({exam,section,question:q})});
+  }catch{}
+}
+async function apiBankStats(){
+  if(!IS_SERVER) return [];
+  try{const r=await fetch('/api/bank/stats'); return r.ok? await r.json():[];}catch{return [];}
+}
+async function apiMockSave(result){
+  if(!IS_SERVER) return;
+  try{
+    await fetch('/api/mock/save',{method:'POST',
+      headers:{'Content-Type':'application/json','X-Student-ID':STUDENT_ID},
+      body:JSON.stringify(result)});
+  }catch{}
+}
+async function apiMockHistory(){
+  if(!IS_SERVER) return [];
+  try{const r=await fetch('/api/mock/history',{headers:{'X-Student-ID':STUDENT_ID}});return r.ok?await r.json():[];}catch{return [];}
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUESTION BANK  (IndexedDB — client side cache)
+═══════════════════════════════════════════════════════════ */
+class QuestionBank{
+  constructor(){this.db=null;this.DB='gmat_gre_bank_v3';this.STORE='questions';}
+  async init(){
+    if(this.db)return;
+    return new Promise((res,rej)=>{
+      const req=indexedDB.open(this.DB,1);
+      req.onupgradeneeded=e=>{
+        const db=e.target.result;
+        if(!db.objectStoreNames.contains(this.STORE)){
+          const s=db.createObjectStore(this.STORE,{keyPath:'id',autoIncrement:true});
+          s.createIndex('slot',['exam','section','type','difficulty'],{unique:false});
+        }
+      };
+      req.onsuccess=e=>{this.db=e.target.result;res();};
+      req.onerror=e=>rej(e.target.error);
+    });
+  }
+  _tx(m){return this.db.transaction(this.STORE,m).objectStore(this.STORE);}
+  async add(exam,section,q){
+    await this.init();
+    return new Promise((res,rej)=>{
+      const req=this._tx('readwrite').add({exam,section,type:q.type,difficulty:q.difficulty||'Medium',content:q,usedCount:0,createdAt:Date.now()});
+      req.onsuccess=()=>res(req.result);req.onerror=e=>rej(e.target.error);
+    });
+  }
+  async getForSlot(exam,section,type,difficulty){
+    await this.init();
+    return new Promise((res,rej)=>{
+      const key=IDBKeyRange.only([exam,section,type,difficulty]);
+      const all=[];
+      const req=this._tx('readonly').index('slot').openCursor(key);
+      req.onsuccess=e=>{const cur=e.target.result;if(cur){all.push(cur.value);cur.continue();}else{
+        const avail=all.filter(q=>q.usedCount<5);
+        if(!avail.length){res(null);return;}
+        avail.sort((a,b)=>a.usedCount-b.usedCount);res(avail[0]);
+      }};
+      req.onerror=e=>rej(e.target.error);
+    });
+  }
+  async markUsed(id){
+    await this.init();
+    return new Promise((res,rej)=>{
+      const store=this._tx('readwrite');
+      const req=store.get(id);
+      req.onsuccess=e=>{const rec=e.target.result;if(!rec){res();return;}rec.usedCount++;store.put(rec).onsuccess=()=>res();};
+      req.onerror=e=>rej(e.target.error);
+    });
+  }
+  async countAll(){
+    await this.init();
+    return new Promise((res,rej)=>{
+      const req=this._tx('readonly').count();
+      req.onsuccess=()=>res(req.result);req.onerror=e=>rej(e.target.error);
+    });
+  }
+}
+const BANK=new QuestionBank();
+
+/* ═══════════════════════════════════════════════════════════
+   AI CLIENT  (multi-provider)
+═══════════════════════════════════════════════════════════ */
+class AIClient{
+  constructor(cfg){this.cfg=cfg;}
+  async generate(prompt){
+    const p=this.cfg.activeProvider;
+    switch(p){
+      case 'local':         return this._local(prompt);
+      case 'claude_haiku':
+      case 'claude_sonnet': return this._claude(prompt);
+      case 'openai':        return this._openai(prompt);
+      case 'gemini':        return this._gemini(prompt);
+      case 'groq':          return this._groq(prompt);
+      default: throw new Error(`Unknown provider: ${p}`);
+    }
+  }
+  async _local(prompt){
+    const pc=this.cfg.local||{};
+    const base=(pc.baseUrl||'http://localhost:11434').replace(/\/$/,'');
+    const model=pc.model||'llama3';
+    const fmt=pc.format||'ollama_generate';
+    const sys='You are an expert standardized test question author. Return ONLY valid JSON, no markdown, no code fences.';
+    let url,body,headers={'Content-Type':'application/json'};
+    if(pc.key)headers['Authorization']=`Bearer ${pc.key}`;
+    if(fmt==='ollama_generate'){
+      url=`${base}/api/generate`;
+      body=JSON.stringify({model,stream:false,prompt:`${sys}\n\n${prompt}`});
+    }else if(fmt==='ollama'){
+      url=`${base}/api/chat`;
+      body=JSON.stringify({model,stream:false,messages:[{role:'system',content:sys},{role:'user',content:prompt}]});
+    }else{
+      url=`${base}/v1/chat/completions`;
+      body=JSON.stringify({model,max_tokens:1800,temperature:0.7,messages:[{role:'system',content:sys},{role:'user',content:prompt}]});
+    }
+    const fetchUrl=IS_SERVER?'/ollama-proxy?url='+encodeURIComponent(url):url;
+    let res;
+    try{res=await fetch(fetchUrl,{method:'POST',headers,body});}
+    catch(e){
+      const hint=IS_SERVER
+        ?`Check that Ollama is running at ${base} and accessible from the server.`
+        :`Open Settings and verify the Server Base URL.`;
+      throw new Error(`Cannot reach ${base}. ${hint} (${e.message})`);
+    }
+    if(!res.ok){
+      let errMsg='';
+      try{const j=await res.json();errMsg=j.error?.message||j.error||'';}catch{}
+      if(res.status===404){
+        throw new Error(
+          `Ollama returned 404 for model "${model}" at ${url}. `+
+          `Make sure the model is pulled: run "ollama pull ${model}" on the server, `+
+          `or change the model name in Settings.`
+        );
+      }
+      throw new Error(errMsg||`Local model HTTP ${res.status} — check server logs`);
+    }
+    const d=await res.json();
+    let text='';
+    if(fmt==='ollama_generate')text=d.response||'';
+    else if(fmt==='ollama')text=d.message?.content||d.response||'';
+    else text=d.choices?.[0]?.message?.content||'';
+    if(!text)throw new Error('Empty response from local model. Try a different model or check Ollama logs.');
+    return this._parseJSON(text);
+  }
+  async _claude(prompt){
+    const pc=this.cfg[this.cfg.activeProvider];
+    if(!pc?.key)throw new Error('No Claude API key. Open Settings.');
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':pc.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:pc.model||'claude-3-5-haiku-20241022',max_tokens:1800,system:[{type:'text',text:'You are an expert standardized test question author. Return ONLY valid JSON, no markdown, no code fences.',cache_control:{type:'ephemeral'}}],messages:[{role:'user',content:prompt}]})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`Claude error ${res.status}`);}
+    const d=await res.json();return this._parseJSON(d.content[0]?.text||'');
+  }
+  async _openai(prompt){
+    const pc=this.cfg.openai;if(!pc?.key)throw new Error('No OpenAI API key. Open Settings.');
+    const res=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${pc.key}`},body:JSON.stringify({model:pc.model||'gpt-4o-mini',max_tokens:1800,messages:[{role:'system',content:'Return ONLY valid JSON, no markdown.'},{role:'user',content:prompt}]})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`OpenAI error ${res.status}`);}
+    const d=await res.json();return this._parseJSON(d.choices[0]?.message?.content||'');
+  }
+  async _gemini(prompt){
+    const key=this.cfg.gemini?.key;if(!key)throw new Error('No Gemini API key. Open Settings.');
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Return ONLY valid JSON. '+prompt}]}],generationConfig:{maxOutputTokens:1800,temperature:0.7}})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`Gemini error ${res.status}`);}
+    const d=await res.json();return this._parseJSON(d.candidates[0]?.content?.parts[0]?.text||'');
+  }
+  async _groq(prompt){
+    const pc=this.cfg.groq;if(!pc?.key)throw new Error('No Groq API key. Open Settings.');
+    const res=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${pc.key}`},body:JSON.stringify({model:'llama-3.1-70b-versatile',max_tokens:1800,messages:[{role:'system',content:'Return ONLY valid JSON, no markdown.'},{role:'user',content:prompt}]})});
+    if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||`Groq error ${res.status}`);}
+    const d=await res.json();return this._parseJSON(d.choices[0]?.message?.content||'');
+  }
+  _parseJSON(text){
+    const cleaned=text.replace(/```(?:json)?/gi,'').replace(/```/g,'').trim();
+    const s=cleaned.indexOf('{'),e=cleaned.lastIndexOf('}');
+    if(s===-1||e===-1)throw new Error('No JSON in response');
+    return JSON.parse(cleaned.slice(s,e+1));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ADAPTIVE ENGINE
+═══════════════════════════════════════════════════════════ */
+class AdaptiveEngine{
+  constructor(){this.theta=0;this.alpha=0.4;this.history=[];this.conceptMap={};}
+  update(difficulty,correct,concept){
+    const b={Easy:-1.5,Medium:0,Hard:1.5}[difficulty]??0;
+    const P=1/(1+Math.exp(-(this.theta-b)));
+    this.theta+=correct?this.alpha*(1-P):-this.alpha*P;
+    this.theta=Math.max(-3,Math.min(3,this.theta));
+    if(concept){
+      if(!this.conceptMap[concept])this.conceptMap[concept]={correct:0,total:0};
+      this.conceptMap[concept].total++;
+      if(correct)this.conceptMap[concept].correct++;
+    }
+    this.history.push({difficulty,correct,concept});
+  }
+  nextDifficulty(){if(this.theta>1.2)return'Hard';if(this.theta<-1.2)return'Easy';return'Medium';}
+  nextConcept(examSection){
+    const concepts=CONCEPTS[examSection]||[];
+    const tracked=Object.entries(this.conceptMap).filter(([c])=>concepts.includes(c)).sort(([,a],[,b])=>(a.correct/a.total)-(b.correct/b.total));
+    return tracked[0]?.[0]??null;
+  }
+  score(exam){
+    const s={GMAT:{2:735,1:655,0:575,'-1':495,'-2':415,'-3':335},GRE:{2:168,1:163,0:158,'-1':153,'-2':148,'-3':143}};
+    const t=this.theta>=2?2:this.theta>=1?1:this.theta>=0?0:this.theta>=-1?-1:this.theta>=-2?-2:-3;
+    return s[exam]?.[t]??500;
+  }
+  weakConcepts(examSection,n=5){
+    const concepts=CONCEPTS[examSection]||[];
+    return Object.entries(this.conceptMap).filter(([c])=>concepts.includes(c)&&this.conceptMap[c].total>=2).sort(([,a],[,b])=>(a.correct/a.total)-(b.correct/b.total)).slice(0,n).map(([c,d])=>({concept:c,acc:Math.round(d.correct/d.total*100),total:d.total}));
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PROMPT BUILDER
+═══════════════════════════════════════════════════════════ */
+function buildPrompt(exam,section,qType,difficulty,concept){
+  const diff={Easy:'Straightforward, 1-2 steps, basic knowledge',Medium:'2-3 steps, one subtle trap',Hard:'Multi-step, abstract, 2+ traps, edge cases'}[difficulty];
+  const base=`Generate ONE ${exam} ${qType} question.\nDifficulty: ${difficulty} — ${diff}\n${concept?`Target concept: ${concept}\n`:''}Return ONLY valid JSON.`;
+  switch(qType){
+    case 'PS': return `${base}\n{"type":"PS","difficulty":"${difficulty}","concept":"specific concept","stem":"question?","choices":["A) ...","B) ...","C) ...","D) ...","E) ..."],"answer":"C","explanation":"step-by-step","timeTarget":120}`;
+    case 'DS': return `${base}\nUse EXACTLY:\n${DS_CHOICES.join('\n')}\n{"type":"DS","difficulty":"${difficulty}","concept":"concept","stem":"question?","statement1":"(1) ...","statement2":"(2) ...","choices":[${DS_CHOICES.map(c=>`"${c}"`).join(',')}],"answer":"B","explanation":"analyze each statement","timeTarget":150}`;
+    case 'RC': return `${base}\n{"type":"RC","difficulty":"${difficulty}","concept":"Main Idea|Inference|Detail|Author Tone","passage":"180-240 word passage (2 paragraphs)","stem":"question about passage?","choices":["A) ...","B) ...","C) ...","D) ...","E) ..."],"answer":"A","explanation":"cite passage, explain wrong answers","timeTarget":180}`;
+    case 'CR': return `${base}\nType: ${['Strengthen','Weaken','Assumption','Flaw','Inference'][Math.floor(Math.random()*5)]}\n{"type":"CR","difficulty":"${difficulty}","concept":"CR type","passage":"2-4 sentence argument","stem":"Which of the following...?","choices":["A) ...","B) ...","C) ...","D) ...","E) ..."],"answer":"D","explanation":"conclusion analysis","timeTarget":150}`;
+    case 'SC': return `${base}\n{"type":"SC","difficulty":"${difficulty}","concept":"Subject-Verb Agreement|Parallelism|Modifiers|Pronoun|Verb Tense","stem":"Sentence with [UNDERLINE START]underlined portion[UNDERLINE END].","choices":["A) original","B) ...","C) ...","D) ...","E) ..."],"answer":"C","explanation":"name error, explain fix","timeTarget":90}`;
+    case 'TPA': return `${base}\n{"type":"TPA","difficulty":"${difficulty}","concept":"Two-Part","stem":"scenario requiring two related answers","col1Label":"Column 1","col2Label":"Column 2","choices":[{"option":"A","col1Value":"...","col2Value":"..."},{"option":"B","col1Value":"...","col2Value":"..."},{"option":"C","col1Value":"...","col2Value":"..."},{"option":"D","col1Value":"...","col2Value":"..."},{"option":"E","col1Value":"...","col2Value":"..."}],"answer1":"B","answer2":"D","explanation":"step-by-step","timeTarget":180}`;
+    case 'GI': return `${base}\n{"type":"GI","difficulty":"${difficulty}","concept":"Data Interpretation","graphDescription":"Bar/Line chart with specific numeric data (e.g. Year 2020=45%, 2021=52%...)","stem":"Based on the graph, question?","choices":["A) ...","B) ...","C) ...","D) ...","E) ..."],"answer":"B","explanation":"show calculation","timeTarget":150}`;
+    case 'TA': return `${base}\n{"type":"TA","difficulty":"${difficulty}","concept":"Table Analysis","tableDescription":"Table with 5 rows, 4 cols — Name|Revenue($M)|Employees|Margin(%). Data: row1|...|...|..., row2|...|...|...","stem":"question about table data?","choices":["A) ...","B) ...","C) ...","D) ...","E) ..."],"answer":"C","explanation":"show sorting/filtering steps","timeTarget":150}`;
+    case 'QC': return `${base}\nUse EXACTLY:\n${QC_CHOICES.join('\n')}\n{"type":"QC","difficulty":"${difficulty}","concept":"concept","context":"optional constraint","quantityA":"expression","quantityB":"expression","choices":[${QC_CHOICES.map(c=>`"${c}"`).join(',')}],"answer":"A","explanation":"compare quantities","timeTarget":90}`;
+    case 'TC': return `${base}\nBlanks: ${difficulty==='Hard'?3:difficulty==='Medium'?2:1}\n{"type":"TC","difficulty":"${difficulty}","concept":"Vocabulary","stem":"sentence with [BLANK 1]","blank1Options":["A) w1","B) w2","C) w3"],"blank2Options":["D) w4","E) w5","F) w6"],"blank3Options":["G) w7","H) w8","I) w9"],"numBlanks":1,"answer1":"B","answer2":"E","answer3":"G","explanation":"context logic","timeTarget":90}`;
+    case 'SE': return `${base}\n{"type":"SE","difficulty":"${difficulty}","concept":"Sentence Equivalence","stem":"sentence with [BLANK]","choices":["A) w1","B) w2","C) w3","D) w4","E) w5","F) w6"],"answers":["B","E"],"explanation":"context clues","timeTarget":75}`;
+    default: return buildPrompt(exam,section,'PS',difficulty,concept);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   APP STATE
+═══════════════════════════════════════════════════════════ */
+const S={
+  page:'dashboard',
+  // practice/drill session
+  exam:'GMAT', section:'QUANT', numQuestions:20,
+  questions:[], answers:[], current:0,
+  timerInterval:null, timerSecs:0, questionStartTime:0,
+  engine:null, aiClient:null,
+  prefetchQueue:[], isPrefetching:false,
+  showExplanation:false,
+  sessionHistory:[],
+  // drill config
+  drillExam:'GMAT', drillSection:'QUANT',
+  // mock exam state
+  mock:{
+    active:false,
+    exam:'GMAT',
+    sectionOrder:[],          // ordered array of section keys
+    sectionIdx:0,             // which section we are on
+    sections:{},              // sectionKey→{questions,answers,engine,timeTaken,correct,total}
+    questions:[],             // questions for current section
+    answers:[],               // answers for current section
+    current:0,                // current question index within section
+    timeLeft:0,               // seconds remaining in this section
+    timerInterval:null,
+    questionStartTime:0,
+    aiClient:null,
+    prefetchQueue:[],
+    isPrefetching:false,
+    startedAt:null,
+    breakActive:false,
+    breakTimeLeft:0,
+    breakInterval:null,
+    mockHistory:[],           // saved mock results [{date,exam,score,...}]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════ */
+function nav(page){
+  if(S.page==='exam'&&page!=='exam'){if(!confirm('Exit this practice session?'))return;}
+  if(S.mock.active&&page!=='mock-exam'&&page!=='mock-break'&&page!=='mock-results'){
+    if(!confirm('Exit the Mock Exam? Your progress will be lost.'))return;
+    mockCleanup();
+  }
+  S.page=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const nb=document.getElementById('nav-'+page);if(nb)nb.classList.add('active');
+  const titles={
+    dashboard:'Dashboard', drill:'Drill by Topic', test:'Practice Test',
+    history:'Question Log', analytics:'Analytics', exam:'Practice Session',
+    mock:'Mock Exam', 'mock-exam':'Mock Exam — In Progress',
+    'mock-break':'Section Break', 'mock-results':'Mock Exam Results'
+  };
+  document.getElementById('page-title').textContent=titles[page]||page;
+  renderPage();
+}
+
+function renderPage(){
+  const c=document.getElementById('page-content');
+  if(S.page==='dashboard')       renderDashboard(c);
+  else if(S.page==='drill')      renderDrill(c);
+  else if(S.page==='test')       renderTestSetup(c);
+  else if(S.page==='exam')       renderExamScreen();
+  else if(S.page==='history')    renderHistory(c);
+  else if(S.page==='analytics')  renderAnalytics(c);
+  else if(S.page==='mock')       renderMockSetup(c);
+  else if(S.page==='mock-exam')  renderMockScreen();
+  else if(S.page==='mock-break') renderBreakScreen();
+  else if(S.page==='mock-results') renderMockResults(c);
+  updateProviderPill();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD
+═══════════════════════════════════════════════════════════ */
+async function renderDashboard(c){
+  c.innerHTML=`<div style="text-align:center;padding:40px;color:var(--text3)"><div class="spinner"></div></div>`;
+  let stats={total:0,correct:0,accuracy:0,streak:0,by_concept:[]};
+  // Try server-side stats first, fall back to session history
+  const serverStats=await apiProgressGet('stats');
+  if(serverStats)stats=serverStats;
+  else{
+    const hist=S.sessionHistory;
+    stats.total=hist.length;
+    stats.correct=hist.filter(h=>h.a.correct).length;
+    stats.accuracy=stats.total?Math.round(stats.correct/stats.total*100):0;
+  }
+  const engine=S.engine||new AdaptiveEngine();
+  const scoreEst=engine.score(S.exam);
+  const weak=stats.by_concept?.slice(0,4)||[];
+  const bankCount=await BANK.countAll().catch(()=>0);
+
+  c.innerHTML=`
+  <div class="hero-card">
+    <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px">
+      <div>
+        <div class="hero-title">Welcome back! 👋</div>
+        <div class="hero-sub">Target: <strong>${CFG.targetExam||'GMAT'} ${CFG.targetScore||700}</strong> — Keep pushing forward.</div>
+        <button class="btn btn-lg" style="background:#fff;color:var(--primary);margin-top:4px" onclick="startQuickDrill()">▶ Quick Practice</button>
+      </div>
+      <div class="row" style="gap:12px;flex-wrap:wrap">
+        <div class="quick-stat"><div class="quick-stat-val">${stats.streak||0}</div><div class="quick-stat-lbl">Day Streak</div></div>
+        <div class="quick-stat"><div class="quick-stat-val">${stats.accuracy||0}%</div><div class="quick-stat-lbl">Accuracy</div></div>
+        <div class="quick-stat"><div class="quick-stat-val">${scoreEst}</div><div class="quick-stat-lbl">Est. Score</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="stat-tile accent-blue">
+      <div class="st-val">${stats.total}</div>
+      <div class="st-lbl">Questions Done</div>
+      <div class="st-sub">Keep going — consistency beats intensity</div>
+    </div>
+    <div class="stat-tile accent-green">
+      <div class="st-val">${stats.accuracy||0}%</div>
+      <div class="st-lbl">Overall Accuracy</div>
+      <div class="st-sub">${stats.correct||0} correct of ${stats.total}</div>
+    </div>
+    <div class="stat-tile accent-orange">
+      <div class="st-val">${stats.streak||0}</div>
+      <div class="st-lbl">Day Streak 🔥</div>
+      <div class="st-sub">Study daily for best results</div>
+    </div>
+    <div class="stat-tile accent-purple">
+      <div class="st-val">${bankCount}</div>
+      <div class="st-lbl">Question Bank</div>
+      <div class="st-sub">Questions saved for instant use</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:20px;margin-bottom:24px">
+    <div class="card card-p">
+      <h3 style="margin-bottom:16px">Today's Plan</h3>
+      <div>
+        ${[
+          {title:'10× Quant Problem Solving',sub:'~15 min',icon:'Σ'},
+          {title:'5× Critical Reasoning',sub:'~10 min',icon:'💡'},
+          {title:'Review flagged questions',sub:'~5 min',icon:'🚩'},
+        ].map((item,i)=>`
+        <div class="plan-item">
+          <div class="plan-check ${stats.total>i*10?'done':''}" onclick="this.classList.toggle('done')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="plan-info">
+            <div class="plan-title">${item.icon} ${item.title}</div>
+            <div class="plan-sub">${item.sub}</div>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="startQuickDrill()">Start</button>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card card-p">
+      <h3 style="margin-bottom:16px">Weak Areas ${weak.length?'':'<span style="font-size:.75rem;font-weight:400;color:var(--text3)">(practice more to see)</span>'}</h3>
+      ${weak.length?weak.map(w=>`
+        <div class="weak-area">
+          <div class="weak-name">${w.concept}</div>
+          <div class="prog-bar" style="flex:1"><div class="prog-fill" style="width:${w.acc}%;background:${w.acc<50?'var(--danger)':w.acc<70?'var(--warn)':'var(--success)'}"></div></div>
+          <div class="weak-pct" style="color:${w.acc<50?'var(--danger)':w.acc<70?'var(--warn)':'var(--success)'}">${w.acc}%</div>
+        </div>`).join(''):`
+      <div class="empty-state" style="padding:24px 0">
+        <div style="font-size:2rem;margin-bottom:8px">📈</div>
+        <p>Complete a few sessions to see your weak areas highlighted here.</p>
+        <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="startQuickDrill()">Start Practicing</button>
+      </div>`}
+    </div>
+  </div>
+
+  ${S.sessionHistory.length?`
+  <div class="card">
+    <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <h3>Recent Activity</h3>
+      <button class="btn btn-ghost btn-sm" onclick="nav('history')">View all →</button>
+    </div>
+    ${S.sessionHistory.slice(-6).reverse().map(h=>`
+    <div class="hist-item">
+      <div class="hist-dot" style="background:${h.a.correct?'var(--success)':'var(--danger)'}"></div>
+      <div class="hist-q">${h.q.stem||h.q.concept||'Question'}</div>
+      <span class="badge badge-${(h.q.difficulty||'medium').toLowerCase()}">${h.q.difficulty||'Medium'}</span>
+      <span style="font-size:.75rem;color:var(--text3);min-width:40px;text-align:right">${fmtTime(h.timeTaken)}</span>
+    </div>`).join('')}
+  </div>`:``}`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DRILL MODE
+═══════════════════════════════════════════════════════════ */
+async function renderDrill(c){
+  const examSections=Object.keys(SECTIONS[S.drillExam]);
+  const sec=S.drillSection;
+  const examSection=`${S.drillExam}-${sec}`;
+  const concepts=CONCEPTS[examSection]||[];
+
+  // Build per-concept accuracy from session history
+  const conceptMap={};
+  S.sessionHistory.forEach(h=>{
+    const concept=h.q.concept;if(!concept)return;
+    if(!conceptMap[concept])conceptMap[concept]={correct:0,total:0};
+    conceptMap[concept].total++;if(h.a.correct)conceptMap[concept].correct++;
+  });
+
+  c.innerHTML=`
+  <div class="row" style="gap:8px;margin-bottom:20px;flex-wrap:wrap">
+    <div class="row" style="gap:6px">
+      <button class="section-tab ${S.drillExam==='GMAT'?'active':''}" onclick="S.drillExam='GMAT';S.drillSection=Object.keys(SECTIONS.GMAT)[0];renderDrill(document.getElementById('page-content'))">GMAT</button>
+      <button class="section-tab ${S.drillExam==='GRE'?'active':''}" onclick="S.drillExam='GRE';S.drillSection=Object.keys(SECTIONS.GRE)[0];renderDrill(document.getElementById('page-content'))">GRE</button>
+    </div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+      ${examSections.map(s=>`<button class="section-tab ${s===sec?'active':''}" onclick="S.drillSection='${s}';renderDrill(document.getElementById('page-content'))">${SECTIONS[S.drillExam][s].label}</button>`).join('')}
+    </div>
+  </div>
+
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+    <div>
+      <h2>${SECTIONS[S.drillExam][sec].label}</h2>
+      <p style="font-size:.82rem;margin-top:2px">${SECTIONS[S.drillExam][sec].desc}</p>
+    </div>
+    <button class="btn btn-primary" onclick="startDrill('${S.drillExam}','${sec}',null,10)">▶ Drill All (10 Qs)</button>
+  </div>
+
+  <div class="card card-p" style="margin-bottom:20px">
+    <h3 style="margin-bottom:4px">Practice by Concept</h3>
+    <p style="font-size:.8rem;margin-bottom:16px">Click a concept to drill it specifically. Accuracy shown after you've answered at least 2 questions in that concept.</p>
+    ${concepts.map(concept=>{
+      const d=conceptMap[concept];
+      const acc=d&&d.total>=2?Math.round(d.correct/d.total*100):null;
+      const color=acc===null?'var(--text4)':acc<50?'var(--danger)':acc<70?'var(--warn)':'var(--success)';
+      return `<div class="concept-row">
+        <div class="concept-name">${concept}</div>
+        <div style="flex:1">
+          ${acc!==null?`<div class="prog-bar"><div class="prog-fill" style="width:${acc}%;background:${color}"></div></div>`:
+          `<div style="font-size:.75rem;color:var(--text3)">No data yet</div>`}
+        </div>
+        <div class="concept-acc" style="color:${color}">${acc!==null?acc+'%':'-'}</div>
+        <button class="btn btn-sm btn-outline" style="margin-left:8px" onclick="startDrill('${S.drillExam}','${sec}','${concept}',10)">Drill</button>
+      </div>`;
+    }).join('')}
+  </div>
+
+  <div class="card card-p">
+    <h3 style="margin-bottom:12px">Quick Start</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      ${SECTIONS[S.drillExam][sec].types.map(type=>`
+      <button class="btn btn-outline" onclick="startDrill('${S.drillExam}','${sec}',null,10,'${type}')">
+        ${type} — ${TYPE_LABELS[type]||type}
+      </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PRACTICE TEST SETUP
+═══════════════════════════════════════════════════════════ */
+function renderTestSetup(c){
+  c.innerHTML=`
+  <div style="max-width:640px;margin:0 auto">
+    <h2 style="margin-bottom:6px">Practice Test</h2>
+    <p style="margin-bottom:24px">Choose your exam and configure a timed practice session that simulates real test conditions.</p>
+
+    <div class="card card-p" style="margin-bottom:16px">
+      <h3 style="margin-bottom:14px">Exam</h3>
+      <div class="grid-2">
+        ${Object.entries(EXAMS).map(([k,v])=>`
+        <div class="card card-hover ${S.exam===k?'card-selected':''}" style="padding:16px;border-width:1.5px" onclick="S.exam='${k}';renderTestSetup(document.getElementById('page-content'))">
+          <div style="font-size:1.5rem;margin-bottom:6px">${v.icon}</div>
+          <div style="font-weight:700;font-size:.9rem">${v.label}</div>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card card-p" style="margin-bottom:16px">
+      <h3 style="margin-bottom:14px">Section</h3>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        ${Object.entries(SECTIONS[S.exam]).map(([k,v])=>`
+        <button class="section-tab ${S.section===k?'active':''}" onclick="S.section='${k}';renderTestSetup(document.getElementById('page-content'))">${v.icon} ${v.label}</button>`).join('')}
+      </div>
+      <p style="font-size:.8rem;margin-top:10px;color:var(--text3)">${SECTIONS[S.exam][S.section].desc}</p>
+    </div>
+
+    <div class="card card-p" style="margin-bottom:24px">
+      <h3 style="margin-bottom:14px">Questions</h3>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        ${[5,10,15,20,30].map(n=>`
+        <button class="section-tab ${S.numQuestions===n?'active':''}" onclick="S.numQuestions=${n};renderTestSetup(document.getElementById('page-content'))">${n} Qs</button>`).join('')}
+      </div>
+      <p style="font-size:.8rem;margin-top:10px;color:var(--text3)">Estimated time: ~${Math.round(S.numQuestions*2.5)} minutes</p>
+    </div>
+
+    ${getActiveKey()?'':`
+    <div class="error-box" style="margin-bottom:16px">
+      <strong>No AI provider configured.</strong> Open Settings to add an API key or Ollama URL before starting.
+      <button class="btn btn-sm btn-outline" style="margin-top:8px;border-color:var(--danger);color:var(--danger)" onclick="showSettingsModal()">Open Settings</button>
+    </div>`}
+
+    <button class="btn btn-primary btn-lg" style="width:100%" onclick="startExam()" ${getActiveKey()?'':'disabled'}>
+      Start Practice Test →
+    </button>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EXAM SESSION
+═══════════════════════════════════════════════════════════ */
+async function startExam(){
+  if(!getActiveKey()){showSettingsModal(true);return;}
+  S.aiClient=new AIClient(CFG);
+  S.engine=new AdaptiveEngine();
+  S.questions=[];S.answers=[];S.current=0;
+  S.timerSecs=0;S.prefetchQueue=[];S.showExplanation=false;
+  S.page='exam';
+  document.getElementById('page-title').textContent='Practice Session';
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  renderExamLoading('Generating your first question…');
+  try{
+    const q=await generateQuestion();
+    S.questions.push(q);
+    S.questionStartTime=Date.now();
+    startTimer();
+    renderExamScreen();
+    prefetchNext();prefetchNext();
+  }catch(e){
+    document.getElementById('page-content').innerHTML=`
+      <div class="error-box"><strong>Failed to start:</strong> ${e.message}
+        <div style="margin-top:10px"><button class="btn btn-outline" onclick="nav('test')">← Back</button></div>
+      </div>`;
+  }
+}
+
+function startDrill(exam,section,concept,n,typeFilter){
+  S.exam=exam;S.section=section;S.numQuestions=n||10;
+  S._drillConcept=concept||null;
+  S._drillType=typeFilter||null;
+  startExam();
+}
+
+function startQuickDrill(){
+  S.exam=CFG.targetExam||'GMAT';
+  S.section=Object.keys(SECTIONS[S.exam])[0];
+  S.numQuestions=10;
+  S._drillConcept=null;S._drillType=null;
+  startExam();
+}
+
+function renderExamLoading(msg){
+  const c=document.getElementById('page-content');
+  c.innerHTML=`
+  <div class="exam-wrap" style="justify-content:center;align-items:center">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p style="font-weight:600">${msg}</p>
+      <p style="font-size:.8rem">Using ${PROVIDERS[CFG.activeProvider]?.name}</p>
+    </div>
+  </div>`;
+}
+
+/* ── Question generation ── */
+function pickType(){
+  if(S._drillType)return S._drillType;
+  const sec=SECTIONS[S.exam][S.section];
+  const r=Math.random();let cum=0;
+  for(let i=0;i<sec.types.length;i++){cum+=sec.weights[i];if(r<=cum)return sec.types[i];}
+  return sec.types[0];
+}
+
+async function generateQuestion(){
+  const qType=pickType();
+  const difficulty=S.engine?S.engine.nextDifficulty():'Medium';
+  const examSection=`${S.exam}-${S.section}`;
+  const concept=S._drillConcept||(S.engine?S.engine.nextConcept(examSection):null);
+
+  if(CFG.bankEnabled){
+    try{
+      const banked=await BANK.getForSlot(S.exam,S.section,qType,difficulty);
+      if(banked){await BANK.markUsed(banked.id);return{...banked.content,_fromBank:true};}
+    }catch{}
+  }
+
+  let prompt=buildPrompt(S.exam,S.section,qType,difficulty,concept);
+  const recentTopics=S.questions.slice(-4).map(q=>q.concept||q.stem||'').filter(Boolean).join(' | ');
+  if(recentTopics)prompt+=`\n\nIMPORTANT: Generate a COMPLETELY DIFFERENT question. Do NOT reuse: ${recentTopics}`;
+  const q=await S.aiClient.generate(prompt);
+  q.type=q.type||qType;q.difficulty=q.difficulty||difficulty;q._fromBank=false;
+
+  if(CFG.bankEnabled){
+    BANK.add(S.exam,S.section,q).catch(()=>{});
+    apiBankSave(S.exam,S.section,q);
+  }
+  return q;
+}
+
+async function prefetchNext(){
+  if(S.isPrefetching||S.prefetchQueue.length>=2)return;
+  S.isPrefetching=true;
+  try{S.prefetchQueue.push(await generateQuestion());}catch{}
+  finally{S.isPrefetching=false;}
+}
+
+async function getNextQuestion(){
+  if(S.prefetchQueue.length>0){const q=S.prefetchQueue.shift();prefetchNext();return q;}
+  return generateQuestion();
+}
+
+/* ── Render exam screen ── */
+function renderExamScreen(){
+  if(S.page!=='exam')return;
+  const q=S.questions[S.current],a=S.answers[S.current]||{};
+  const pct=Math.round((S.current/S.numQuestions)*100);
+  const isLast=S.current===S.numQuestions-1||(S.current===S.questions.length-1&&S.questions.length>=S.numQuestions);
+  const hasSelection=q.type==='TPA'?!!(a.selected1&&a.selected2):q.type==='SE'?!!(a.selectedSE&&a.selectedSE.length===2):!!a.selected;
+
+  document.getElementById('page-content').innerHTML=`
+  <div class="exam-wrap">
+    <div class="exam-hdr">
+      <div class="row gap-8">
+        <span class="q-counter">Q <span>${S.current+1}</span> / ${S.numQuestions}</span>
+        <span class="badge badge-blue">${SECTIONS[S.exam][S.section].label}</span>
+        ${diffBadge(q.difficulty||'Medium')}
+        <span class="source-tag ${q._fromBank?'source-bank':'source-ai'}">${q._fromBank?'📦 Bank':'✨ AI'}</span>
+      </div>
+      <div class="row gap-8">
+        <span id="q-timer" class="qtimer">00:00</span>
+        <button id="flag-btn" class="btn btn-ghost btn-icon flag-btn ${a.flagged?'flagged':''}" onclick="toggleFlag()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${a.flagged?'var(--warn)':'none'}" stroke="${a.flagged?'var(--warn)':'currentColor'}" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-icon" onclick="openNavigator()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="exam-body">
+      <div id="exam-error" class="error-box" style="display:none;max-width:740px;margin:0 auto 16px"></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-type-badge">${TYPE_LABELS[q.type||q._type]||q.type}</span>
+          ${q.concept?`<span style="font-size:.78rem;color:var(--text3)">${q.concept}</span>`:''}
+        </div>
+        ${buildQuestionBody(q,a)}
+        <div id="choices-container">${buildChoicesHTML(q,a)}</div>
+        ${buildExplanation(q,a)}
+      </div>
+      <div id="q-loading" class="loading-card" style="display:none;max-width:740px;margin:24px auto 0">
+        <div class="spinner"></div><p>Fetching next question…</p>
+      </div>
+    </div>
+
+    <div class="exam-ftr">
+      <button class="btn btn-outline" onclick="handlePrev()" ${S.current===0?'disabled':''}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+        Prev
+      </button>
+      <div class="ftr-prog">
+        <div class="ftr-pct">${pct}% complete</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:var(--primary)"></div></div>
+      </div>
+      <div class="row gap-8">
+        ${!a.checked?
+          `<button class="btn btn-primary" onclick="checkAnswer()" ${!hasSelection?'disabled':''}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Check Answer</button>`:
+          `<button class="btn ${isLast?'btn-success':'btn-primary'}" onclick="handleNext()">
+            ${isLast?'Finish ✓':'Next <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>'}</button>`}
+      </div>
+    </div>
+  </div>`;
+  updateNavDots();
+  restartQuestionTimer();
+}
+
+/* ── Question body builders ── */
+function _renderTableDesc(desc){
+  try{
+    const di=desc.indexOf(' — '),dd=desc.indexOf('. Data:');
+    if(di!==-1&&dd!==-1){
+      const headers=desc.slice(di+3,dd).split('|').map(h=>h.trim());
+      const rows=desc.slice(dd+7).trim().replace(/\.$/,'').split(/,\s*(?=row\d)/i).map(r=>{
+        const p=r.trim().split('|');
+        return(p.length>headers.length?p.slice(1):p).slice(0,headers.length);
+      }).filter(r=>r.length===headers.length);
+      if(rows.length){
+        const th=headers.map(h=>`<th style="padding:8px 12px;text-align:left;border-bottom:2px solid var(--border);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);white-space:nowrap">${h}</th>`).join('');
+        const tb=rows.map(r=>`<tr style="border-bottom:1px solid var(--border)">${r.map(v=>`<td style="padding:8px 12px;font-size:.85rem">${v.trim()}</td>`).join('')}</tr>`).join('');
+        return`<div class="passage-box" style="padding:0;overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr>${th}</tr></thead><tbody>${tb}</tbody></table></div>`;
+      }
+    }
+  }catch{}
+  return`<div class="passage-box">${desc.replace(/\n/g,'<br/>')}</div>`;
+}
+
+function buildQuestionBody(q,a){
+  let html='';
+  if(q.tableDescription)html+=_renderTableDesc(q.tableDescription);
+  else if(q.passage||q.graphDescription)html+=`<div class="passage-box">${(q.passage||q.graphDescription).replace(/\n/g,'<br/>')}</div>`;
+  if(q.type==='DS'){
+    html+=`<div class="stem">${q.stem}</div><div class="ds-statements"><div class="ds-stmt">${q.statement1||''}</div><div class="ds-stmt">${q.statement2||''}</div></div>`;
+  }else if(q.type==='QC'){
+    if(q.context)html+=`<div class="stem" style="margin-bottom:12px">${q.context}</div>`;
+    html+=`<div class="qty-compare"><div class="qty-box"><div class="qty-label">Quantity A</div><div class="qty-value">${q.quantityA||''}</div></div><div class="qty-vs">vs</div><div class="qty-box"><div class="qty-label">Quantity B</div><div class="qty-value">${q.quantityB||''}</div></div></div><div class="stem">${q.stem||'Compare the two quantities.'}</div>`;
+  }else{
+    html+=`<div class="stem">${(q.stem||'').replace(/\n/g,'<br/>')}</div>`;
+  }
+  return html;
+}
+
+function buildChoicesHTML(q,a,mockMode){
+  const checked=!!a.checked;
+  // In mock mode use mock selection handlers; otherwise standard handlers
+  const onTPA=(col,opt)=>mockMode?`mockSelectTPA(${col},'${opt}')`:`selectTPA(${col},'${opt}')`;
+  const onSE=(l)=>mockMode?`mockSelectSE('${l}')`:`selectSE('${l}')`;
+  const onTC=(b,l)=>mockMode?`mockSelectTCBlank(${b},'${l}')`:`selectTCBlank(${b},'${l}')`;
+  const onChoice=(l)=>mockMode?`mockSelectChoice('${l}')`:`selectChoice('${l}')`;
+
+  if(q.type==='TPA'){
+    return`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:.875rem">
+      <thead><tr>
+        <th style="padding:9px 13px;text-align:left;border-bottom:2px solid var(--border);font-size:.72rem;text-transform:uppercase;color:var(--text3)">${q.col1Label||'Column 1'}</th>
+        <th style="padding:9px 13px;text-align:left;border-bottom:2px solid var(--border);font-size:.72rem;text-transform:uppercase;color:var(--text3)">${q.col2Label||'Column 2'}</th>
+        <th style="padding:9px 13px;border-bottom:2px solid var(--border);font-size:.72rem;text-transform:uppercase;color:var(--text3)">Opt</th>
+      </tr></thead><tbody>
+      ${(q.choices||[]).map(row=>{
+        const opt=row.option,sel1=a.selected1===opt,sel2=a.selected2===opt;
+        const c1=checked&&opt===q.answer1,c2=checked&&opt===q.answer2;
+        const w1=checked&&sel1&&opt!==q.answer1,w2=checked&&sel2&&opt!==q.answer2;
+        return`<tr style="border-bottom:1px solid var(--border)">
+          <td style="padding:9px 13px;background:${c1?'var(--success-l)':w1?'var(--danger-l)':sel1?'var(--primary-l)':''}">
+            <button onclick="${onTPA(1,opt)}" class="btn btn-sm ${sel1?'btn-primary':'btn-outline'}" ${checked?'disabled':''} style="margin-right:8px;min-width:28px">${c1?'✓':w1?'✗':opt}</button>${row.col1Value}
+          </td>
+          <td style="padding:9px 13px;background:${c2?'var(--success-l)':w2?'var(--danger-l)':sel2?'var(--primary-l)':''}">
+            <button onclick="${onTPA(2,opt)}" class="btn btn-sm ${sel2?'btn-primary':'btn-outline'}" ${checked?'disabled':''} style="margin-right:8px;min-width:28px">${c2?'✓':w2?'✗':opt}</button>${row.col2Value}
+          </td>
+          <td style="padding:9px 13px;color:var(--text3);font-weight:700">${opt}</td>
+        </tr>`;
+      }).join('')}
+      </tbody></table></div>`;
+  }
+  if(q.type==='SE'){
+    const sel=a.selectedSE||[];
+    return`<p style="font-size:.78rem;color:var(--text3);margin-bottom:10px">Select exactly 2 synonymous completions.</p>
+    <div class="choices">${(q.choices||[]).map(ch=>{
+      const letter=ch.split(')')[0].trim(),text=ch.slice(ch.indexOf(')')+1).trim();
+      const isSel=sel.includes(letter),isC=checked&&(q.answers||[]).includes(letter);
+      const isW=checked&&isSel&&!(q.answers||[]).includes(letter);
+      return`<div class="choice${isC?' correct':isW?' wrong':isSel?' selected':''}" onclick="${onSE(letter)}"><span class="choice-letter">${isC?'✓':isW?'✗':letter}</span><span class="choice-text">${text}</span></div>`;
+    }).join('')}</div>`;
+  }
+  if(q.type==='TC'){
+    const nb=q.numBlanks||1;let html='';
+    for(let b=1;b<=nb;b++){
+      const opts=q[`blank${b}Options`]||[];
+      const selKey=b===1?'selected':`selected${b}`,ansKey=`answer${b}`;
+      html+=`<div style="margin-bottom:14px"><p style="font-size:.75rem;font-weight:700;color:var(--text3);margin-bottom:7px;text-transform:uppercase">Blank ${b}</p>
+        <div class="choices">${opts.map(opt=>{
+          const letter=opt.split(')')[0].trim(),text=opt.slice(opt.indexOf(')')+1).trim();
+          const isSel=a[selKey]===letter,isC=checked&&q[ansKey]===letter,isW=checked&&isSel&&q[ansKey]!==letter;
+          return`<div class="choice${isC?' correct':isW?' wrong':isSel?' selected':''}" onclick="${onTC(b,letter)}"><span class="choice-letter">${isC?'✓':isW?'✗':letter}</span><span class="choice-text">${text}</span></div>`;
+        }).join('')}</div></div>`;
+    }
+    return html;
+  }
+  // Default: A-E choices
+  return`<div class="choices">${(q.choices||[]).map(ch=>{
+    const letter=ch.split(')')[0].trim(),text=ch.slice(ch.indexOf(')')+1).trim();
+    const isSel=a.selected===letter,isC=checked&&q.answer===letter;
+    const isW=checked&&isSel&&q.answer!==letter,revC=checked&&!isSel&&q.answer===letter;
+    return`<div class="choice${isC||revC?' reveal-correct':isW?' wrong':isSel?' selected':''}" onclick="${onChoice(letter)}"><span class="choice-letter">${isC||revC?'✓':isW?'✗':letter}</span><span class="choice-text">${text}</span></div>`;
+  }).join('')}</div>`;
+}
+
+function buildExplanation(q,a){
+  if(!a?.checked||!S.showExplanation)return'';
+  return`<div class="explanation">
+    <div class="exp-header">
+      <div class="exp-icon ${a.correct?'correct':'wrong'}">${a.correct?'✓':'✗'}</div>
+      <h4 style="font-size:.9rem">${a.correct?'Correct!':'Incorrect'} — ${q.concept||''}</h4>
+    </div>
+    <p>${(q.explanation||'No explanation available.').replace(/\n/g,'<br/>')}</p>
+  </div>`;
+}
+
+/* ── Selection handlers ── */
+function selectChoice(letter){
+  if(S.answers[S.current]?.checked)return;
+  if(!S.answers[S.current])S.answers[S.current]={};
+  S.answers[S.current].selected=letter;
+  renderChoices();_updateCheckBtn();
+}
+function selectTPA(col,letter){
+  if(S.answers[S.current]?.checked)return;
+  if(!S.answers[S.current])S.answers[S.current]={};
+  if(col===1)S.answers[S.current].selected1=letter;else S.answers[S.current].selected2=letter;
+  renderChoices();_updateCheckBtn();
+}
+function selectSE(letter){
+  if(S.answers[S.current]?.checked)return;
+  if(!S.answers[S.current])S.answers[S.current]={};
+  const a=S.answers[S.current];
+  if(!a.selectedSE)a.selectedSE=[];
+  const idx=a.selectedSE.indexOf(letter);
+  if(idx>-1)a.selectedSE.splice(idx,1);
+  else if(a.selectedSE.length<2)a.selectedSE.push(letter);
+  renderChoices();_updateCheckBtn();
+}
+function selectTCBlank(blank,letter){
+  if(S.answers[S.current]?.checked)return;
+  if(!S.answers[S.current])S.answers[S.current]={};
+  if(blank===1)S.answers[S.current].selected=letter;
+  else S.answers[S.current][`selected${blank}`]=letter;
+  renderChoices();_updateCheckBtn();
+}
+function _updateCheckBtn(){
+  const q=S.questions[S.current];const a=S.answers[S.current]||{};
+  const btn=document.querySelector('[onclick="checkAnswer()"]');if(!btn)return;
+  let has;
+  if(q.type==='TPA')has=!!(a.selected1&&a.selected2);
+  else if(q.type==='SE')has=!!(a.selectedSE&&a.selectedSE.length===2);
+  else has=!!a.selected;
+  btn.disabled=!has;
+}
+function renderChoices(){
+  const c=document.getElementById('choices-container');if(!c)return;
+  c.innerHTML=buildChoicesHTML(S.questions[S.current],S.answers[S.current]||{});
+}
+
+/* ── Check / Next ── */
+function checkAnswer(){
+  const q=S.questions[S.current];const a=S.answers[S.current]||{};
+  if(!S.answers[S.current])S.answers[S.current]={};
+  let correct=false;
+  if(q.type==='TPA')correct=a.selected1===q.answer1&&a.selected2===q.answer2;
+  else if(q.type==='SE')correct=(a.selectedSE||[]).sort().join('')===(q.answers||[]).sort().join('');
+  else if(q.type==='TC')correct=(a.selected||'')===q.answer1;
+  else correct=a.selected===q.answer;
+
+  const timeTaken=Math.round((Date.now()-S.questionStartTime)/1000);
+  S.answers[S.current].checked=true;
+  S.answers[S.current].correct=correct;
+  S.answers[S.current].timeTaken=timeTaken;
+  if(S.engine)S.engine.update(q.difficulty||'Medium',correct,q.concept);
+
+  // Record to history & server
+  S.sessionHistory.push({q,a:S.answers[S.current],timeTaken});
+  apiProgressPost(S.exam,S.section,{...q,correct,timeTaken});
+
+  S.showExplanation=true;
+  renderExamScreen();updateNavDots();
+}
+
+function toggleFlag(){
+  if(!S.answers[S.current])S.answers[S.current]={};
+  S.answers[S.current].flagged=!S.answers[S.current].flagged;
+  const btn=document.getElementById('flag-btn');
+  if(btn){
+    const f=S.answers[S.current].flagged;
+    btn.classList.toggle('flagged',f);
+    btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="${f?'var(--warn)':'none'}" stroke="${f?'var(--warn)':'currentColor'}" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
+  }
+  updateNavDots();
+}
+
+async function handleNext(){
+  if(S.current<S.questions.length-1){
+    S.current++;
+    S.showExplanation=!!S.answers[S.current]?.checked;
+    S.questionStartTime=Date.now();
+    renderExamScreen();updateNavDots();
+    if(S.current>=S.questions.length-2&&S.questions.length<S.numQuestions)loadNextQuestion();
+  }else if(S.questions.length<S.numQuestions){
+    await loadNextQuestion();
+  }else{finishExam();}
+}
+
+function handlePrev(){
+  if(S.current>0){
+    S.current--;
+    S.showExplanation=!!S.answers[S.current]?.checked;
+    S.questionStartTime=Date.now();
+    renderExamScreen();updateNavDots();
+  }
+}
+
+async function loadNextQuestion(){
+  const el=document.getElementById('q-loading');if(el)el.style.display='flex';
+  try{
+    S.questions.push(await getNextQuestion());
+    S.current=S.questions.length-1;
+    S.showExplanation=false;
+    S.questionStartTime=Date.now();
+    renderExamScreen();updateNavDots();
+    if(S.questions.length<S.numQuestions)prefetchNext();
+  }catch(e){
+    if(el)el.style.display='none';
+    const err=document.getElementById('exam-error');
+    if(err){err.textContent='Failed to generate question: '+e.message;err.style.display='block';}
+  }
+}
+
+function finishExam(){
+  stopTimer();
+  S.page='results';
+  document.getElementById('page-title').textContent='Session Results';
+  renderResults(document.getElementById('page-content'));
+}
+
+/* ── Timer ── */
+function startTimer(){clearInterval(S.timerInterval);S.timerSecs=0;S.questionStartTime=Date.now();S.timerInterval=setInterval(tickTimer,1000);}
+function stopTimer(){clearInterval(S.timerInterval);}
+function restartQuestionTimer(){
+  // Update timer display every second
+  clearInterval(S._qTimerInterval);
+  S._qTimerInterval=setInterval(()=>{
+    const el=document.getElementById('q-timer');if(!el)return;
+    const e=Math.floor((Date.now()-S.questionStartTime)/1000);
+    el.textContent=`${String(Math.floor(e/60)).padStart(2,'0')}:${String(e%60).padStart(2,'0')}`;
+    el.className='qtimer'+(e>120?' warn':'');
+  },1000);
+}
+function tickTimer(){S.timerSecs++;}
+
+/* ── Navigator ── */
+function openNavigator(){document.getElementById('nav-panel').classList.add('open');document.getElementById('nav-overlay').style.display='block';}
+function closeNavigator(){document.getElementById('nav-panel').classList.remove('open');document.getElementById('nav-overlay').style.display='none';}
+function goTo(idx){if(idx<0||idx>=S.questions.length)return;S.current=idx;S.showExplanation=!!S.answers[idx]?.checked;S.questionStartTime=Date.now();closeNavigator();renderExamScreen();updateNavDots();}
+function updateNavDots(){
+  const c=document.getElementById('nav-dots-container');if(!c)return;
+  c.innerHTML=S.questions.map((q,i)=>{
+    const a=S.answers[i]||{};
+    let cls='nav-dot';
+    if(i===S.current)cls+=' current';
+    else if(a.checked&&a.correct)cls+=' answered';
+    else if(a.checked&&!a.correct)cls+=' wrong-ans';
+    else if(a.flagged)cls+=' flagged-dot';
+    return`<div class="${cls}" onclick="goTo(${i})">${i+1}</div>`;
+  }).join('');
+}
+
+function showError(msg){const el=document.getElementById('exam-error');if(el){el.textContent=msg;el.style.display='block';}}
+
+/* ═══════════════════════════════════════════════════════════
+   RESULTS SCREEN
+═══════════════════════════════════════════════════════════ */
+function renderResults(c){
+  const answers=S.answers.slice(0,S.questions.length);
+  const total=answers.filter(a=>a?.checked).length;
+  const correct=answers.filter(a=>a?.correct).length;
+  const pct=total?Math.round(correct/total*100):0;
+  const scoreEst=S.engine?S.engine.score(S.exam):500;
+  const avgTime=total?Math.round(answers.filter(a=>a?.checked).reduce((s,a)=>s+(a.timeTaken||0),0)/total):0;
+  const flagged=answers.filter(a=>a?.flagged).length;
+
+  // Per-type breakdown
+  const byType={};
+  S.questions.forEach((q,i)=>{
+    const a=answers[i]||{};if(!a.checked)return;
+    const t=q.type;if(!byType[t])byType[t]={correct:0,total:0};
+    byType[t].total++;if(a.correct)byType[t].correct++;
+  });
+
+  c.innerHTML=`
+  <div style="max-width:740px;margin:0 auto">
+    <div class="result-hero">
+      <div class="result-score">${pct}%</div>
+      <div class="result-label">Session Accuracy · ${correct}/${total} correct</div>
+      <div style="margin-top:8px">
+        <span class="badge badge-${pct>=70?'easy':pct>=50?'medium':'hard'}">${pct>=70?'Great Job!':pct>=50?'Keep Practicing':'Needs Work'}</span>
+      </div>
+    </div>
+
+    <div class="result-stats">
+      <div class="stat-tile accent-blue" style="text-align:center">
+        <div class="st-val">${scoreEst}</div><div class="st-lbl">Est. ${S.exam} Score</div>
+      </div>
+      <div class="stat-tile" style="text-align:center">
+        <div class="st-val">${fmtTime(avgTime)}</div><div class="st-lbl">Avg Time/Q</div>
+      </div>
+      <div class="stat-tile" style="text-align:center">
+        <div class="st-val">${flagged}</div><div class="st-lbl">Flagged</div>
+      </div>
+    </div>
+
+    ${Object.keys(byType).length?`
+    <div class="card card-p" style="margin-bottom:20px">
+      <h3 style="margin-bottom:14px">Performance by Type</h3>
+      ${Object.entries(byType).map(([t,d])=>{
+        const acc=Math.round(d.correct/d.total*100);
+        return`<div class="breakdown-row">
+          <div class="breakdown-type">${TYPE_LABELS[t]||t}</div>
+          <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:${acc}%;background:${acc>=70?'var(--success)':acc>=50?'var(--warn)':'var(--danger)'}"></div></div>
+          <div class="breakdown-score">${acc}%</div>
+        </div>`;
+      }).join('')}
+    </div>`:''}
+
+    <div class="card" style="margin-bottom:24px">
+      <div style="padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <h3>Question Review</h3>
+        <div class="row gap-8">
+          <span class="badge badge-easy">✓ ${correct}</span>
+          <span class="badge badge-hard">✗ ${total-correct}</span>
+        </div>
+      </div>
+      <div style="padding:18px">
+        ${S.questions.map((q,i)=>{
+          const a=answers[i]||{};if(!a.checked)return'';
+          return`<div class="review-item ${a.correct?'correct-r':'wrong-r'}">
+            <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+              <div class="row gap-8">
+                <span style="font-size:1rem">${a.correct?'✅':'❌'}</span>
+                <span class="badge badge-${(q.difficulty||'medium').toLowerCase()}">${q.difficulty||'Medium'}</span>
+                <span class="q-type-badge">${TYPE_LABELS[q.type]||q.type}</span>
+                <span style="font-size:.75rem;color:var(--text3)">${fmtTime(a.timeTaken||0)}</span>
+              </div>
+              ${q.concept?`<span style="font-size:.75rem;color:var(--text3)">${q.concept}</span>`:''}
+            </div>
+            <p style="font-size:.85rem;margin-top:8px;color:var(--text);font-weight:500;line-height:1.5">${(q.stem||'').slice(0,120)}${q.stem?.length>120?'…':''}</p>
+            <div class="review-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+              ▼ Explanation
+            </div>
+            <div style="display:none;margin-top:10px;padding:12px;background:var(--surface2);border-radius:var(--r-sm);font-size:.82rem;line-height:1.7;color:var(--text2)">
+              ${(q.explanation||'No explanation available.').replace(/\n/g,'<br/>')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-lg" onclick="startExam()">▶ Another Session</button>
+      <button class="btn btn-outline btn-lg" onclick="nav('analytics')">📊 View Analytics</button>
+      <button class="btn btn-outline btn-lg" onclick="nav('dashboard')">🏠 Dashboard</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HISTORY / QUESTION LOG
+═══════════════════════════════════════════════════════════ */
+async function renderHistory(c){
+  let items=S.sessionHistory.slice().reverse();
+  const serverHist=await apiProgressGet('history');
+
+  c.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div><h2>Question Log</h2><p style="font-size:.82rem;margin-top:2px">Every question you've answered this session</p></div>
+    <div class="row gap-8">
+      <span class="badge badge-easy">✓ ${items.filter(h=>h.a.correct).length} Correct</span>
+      <span class="badge badge-hard">✗ ${items.filter(h=>!h.a.correct).length} Wrong</span>
+    </div>
+  </div>
+
+  ${items.length===0?`
+  <div class="empty-state">
+    <div style="font-size:3rem">📝</div>
+    <h3 style="margin:12px 0 6px">No questions yet</h3>
+    <p>Complete a practice session to see your question history here.</p>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="nav('test')">Start Practicing</button>
+  </div>`:`
+  <div class="card">
+    ${items.map((h,idx)=>`
+    <div class="hist-item">
+      <div class="hist-dot" style="background:${h.a.correct?'var(--success)':'var(--danger)'}"></div>
+      <div style="flex:0 0 60px;font-size:.72rem;color:var(--text3)">${TYPE_LABELS[h.q.type]||h.q.type}</div>
+      <div class="hist-q" style="flex:1">${(h.q.stem||h.q.concept||'Question').slice(0,80)}…</div>
+      <span class="badge badge-${(h.q.difficulty||'medium').toLowerCase()}" style="flex-shrink:0">${h.q.difficulty||'Med'}</span>
+      <span style="font-size:.72rem;color:var(--text3);min-width:38px;text-align:right">${fmtTime(h.timeTaken||0)}</span>
+    </div>`).join('')}
+  </div>`}`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ANALYTICS
+═══════════════════════════════════════════════════════════ */
+async function renderAnalytics(c){
+  c.innerHTML=`<div style="text-align:center;padding:40px"><div class="spinner"></div></div>`;
+  let stats={total:0,correct:0,accuracy:0,streak:0,by_concept:[]};
+  const serverStats=await apiProgressGet('stats');
+  if(serverStats)stats=serverStats;
+  else{
+    const hist=S.sessionHistory;
+    stats.total=hist.length;
+    stats.correct=hist.filter(h=>h.a.correct).length;
+    stats.accuracy=stats.total?Math.round(stats.correct/stats.total*100):0;
+    // Build by_concept from session
+    const cm={};
+    hist.forEach(h=>{
+      const concept=h.q.concept;if(!concept)return;
+      if(!cm[concept])cm[concept]={tot:0,cor:0};
+      cm[concept].tot++;if(h.a.correct)cm[concept].cor++;
+    });
+    stats.by_concept=Object.entries(cm).map(([concept,d])=>({concept,tot:d.tot,cor:d.cor}));
+  }
+
+  // Per-type stats from session
+  const byType={};
+  S.sessionHistory.forEach(h=>{
+    const t=h.q.type;if(!byType[t])byType[t]={correct:0,total:0};
+    byType[t].total++;if(h.a.correct)byType[t].correct++;
+  });
+
+  const scoreEst=S.engine?S.engine.score(S.exam):500;
+
+  c.innerHTML=`
+  <h2 style="margin-bottom:6px">Analytics</h2>
+  <p style="margin-bottom:24px;font-size:.85rem">Your performance breakdown across all practice sessions.</p>
+
+  <div class="analytics-grid">
+    <div class="stat-tile accent-blue">
+      <div class="st-val">${stats.total}</div><div class="st-lbl">Total Questions</div>
+    </div>
+    <div class="stat-tile accent-green">
+      <div class="st-val">${stats.accuracy||0}%</div><div class="st-lbl">Accuracy</div>
+    </div>
+    <div class="stat-tile accent-purple">
+      <div class="st-val">${scoreEst}</div><div class="st-lbl">Est. Score</div>
+    </div>
+  </div>
+
+  ${Object.keys(byType).length?`
+  <div class="card card-p" style="margin-bottom:20px">
+    <h3 style="margin-bottom:16px">Accuracy by Question Type</h3>
+    ${Object.entries(byType).sort(([,a],[,b])=>(a.correct/a.total)-(b.correct/b.total)).map(([t,d])=>{
+      const acc=Math.round(d.correct/d.total*100);
+      const color=acc<50?'var(--danger)':acc<70?'var(--warn)':'var(--success)';
+      return`<div class="chart-bar-row">
+        <div class="chart-bar-label">${TYPE_LABELS[t]||t}</div>
+        <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${acc}%;background:${color};">${acc}%</div></div>
+        <div class="chart-bar-pct" style="color:${color}">${d.correct}/${d.total}</div>
+      </div>`;
+    }).join('')}
+  </div>`:''}
+
+  ${stats.by_concept?.length?`
+  <div class="card card-p" style="margin-bottom:20px">
+    <h3 style="margin-bottom:16px">Accuracy by Concept</h3>
+    ${stats.by_concept.slice(0,15).map(r=>{
+      const acc=Math.round((r.cor||r.correct||0)/(r.tot||r.total||1)*100);
+      const color=acc<50?'var(--danger)':acc<70?'var(--warn)':'var(--success)';
+      return`<div class="chart-bar-row">
+        <div class="chart-bar-label">${r.concept}</div>
+        <div class="chart-bar-track"><div class="chart-bar-fill" style="width:${acc}%;background:${color};">${acc}%</div></div>
+        <div class="chart-bar-pct" style="color:${color}">${acc}%</div>
+      </div>`;
+    }).join('')}
+    ${stats.by_concept.length>15?`<p style="font-size:.75rem;color:var(--text3);margin-top:10px">Showing top 15 of ${stats.by_concept.length} concepts</p>`:''}
+  </div>`:''} 
+
+  ${stats.total===0?`
+  <div class="empty-state">
+    <div style="font-size:3rem">📊</div>
+    <h3 style="margin:12px 0 6px">No data yet</h3>
+    <p>Complete practice sessions to see your analytics here.</p>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="nav('drill')">Start Drilling</button>
+  </div>`:''}`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS MODAL
+═══════════════════════════════════════════════════════════ */
+function showSettingsModal(autoStart=false){
+  document.getElementById('settings-modal')?.remove();
+  const m=document.createElement('div');
+  m.id='settings-modal';m.className='modal-overlay';
+  m.dataset.autoStart=autoStart?'1':'0';
+  m.innerHTML=`
+  <div class="modal">
+    <div class="modal-header">
+      <h2>⚙️ Settings</h2>
+      <button class="btn btn-ghost btn-icon round" onclick="document.getElementById('settings-modal').remove()">✕</button>
+    </div>
+
+    <div class="input-group" style="margin-bottom:20px">
+      <label>Target Exam & Score</label>
+      <div class="row gap-8">
+        <select class="input" id="cfg-exam" style="flex:1">
+          <option value="GMAT" ${CFG.targetExam==='GMAT'?'selected':''}>GMAT Focus</option>
+          <option value="GRE"  ${CFG.targetExam==='GRE'?'selected':''}>GRE General</option>
+        </select>
+        <input class="input" type="number" id="cfg-score" placeholder="e.g. 700" value="${CFG.targetScore||700}" style="max-width:100px"/>
+      </div>
+    </div>
+
+    <p style="font-size:.82rem;margin-bottom:14px;color:var(--text2)">Choose your AI provider:</p>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:18px">
+      ${Object.entries(PROVIDERS).map(([key,p])=>`
+      <div class="provider-card ${CFG.activeProvider===key?'active':''}" onclick="selectProvider('${key}')">
+        <div class="provider-logo">${p.logo}</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:.875rem">${p.name}</div>
+        </div>
+        <span class="cost-pill ${p.costClass||''}">${p.cost}</span>
+      </div>`).join('')}
+    </div>
+
+    <div id="provider-key-section">${renderProviderKeyFields()}</div>
+
+    <div class="divider"></div>
+    <div class="input-group" style="margin-bottom:0">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500">
+        <input type="checkbox" id="bank-toggle" ${CFG.bankEnabled?'checked':''} style="width:16px;height:16px;accent-color:var(--primary)"/>
+        Use question bank (reuse AI-generated questions, saves API cost)
+      </label>
+    </div>
+    <div class="divider"></div>
+    <div class="row" style="justify-content:flex-end;gap:8px">
+      <button class="btn btn-outline" onclick="document.getElementById('settings-modal').remove()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSettingsModal()">Save Settings</button>
+    </div>
+    <p style="font-size:.72rem;color:var(--text3);text-align:center;margin-top:12px">Keys stored in your browser only — never sent to our servers.</p>
+  </div>`;
+  document.body.appendChild(m);
+}
+
+function renderProviderKeyFields(){
+  const p=CFG.activeProvider;const pc=CFG[p]||{};
+  if(p==='local'){
+    return`
+    <div style="background:var(--success-l);border:1px solid var(--success);border-radius:var(--r-sm);padding:11px 13px;margin-bottom:14px;font-size:.82rem;color:var(--text2)">
+      🖥️ <strong>Zero cost.</strong> Runs on your own server — no API keys needed.
+    </div>
+    <div class="input-group">
+      <label>Server Base URL</label>
+      <input class="input" type="text" id="local-url-input" placeholder="e.g. http://192.168.1.100:11434" value="${pc.baseUrl||'http://localhost:11434'}"/>
+      <span style="font-size:.75rem;color:var(--text3)">IP or hostname of your Ollama server. No trailing slash.</span>
+    </div>
+    <div class="input-group">
+      <label>Model Name</label>
+      <input class="input" type="text" id="local-model-input" placeholder="e.g. llama3, mistral, qwen2.5:72b" value="${pc.model||'llama3'}"/>
+    </div>
+    <div class="input-group">
+      <label>Server Format</label>
+      <select class="input" id="local-format-input">
+        <option value="ollama_generate" ${(pc.format||'ollama_generate')==='ollama_generate'?'selected':''}>Ollama /api/generate ✓</option>
+        <option value="ollama"          ${pc.format==='ollama'?'selected':''}>Ollama /api/chat</option>
+        <option value="openai"          ${pc.format==='openai'?'selected':''}>OpenAI-compatible /v1/chat/completions</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>API Key <span style="color:var(--text3);font-weight:400">(optional)</span></label>
+      <input class="input" type="password" id="provider-key-input" placeholder="Leave blank if no auth" value="${pc.key||''}"/>
+    </div>`;
+  }
+  let html=`<div class="input-group"><label>API Key for ${PROVIDERS[p]?.name}</label>
+    <input class="input" type="password" id="provider-key-input" placeholder="Paste your API key…" value="${pc.key||''}"/>
+  </div>`;
+  if(p==='claude_haiku'||p==='claude_sonnet'){
+    html+=`<div class="input-group"><label>Model</label>
+      <select class="input" id="provider-model-input">
+        <option value="claude-3-5-haiku-20241022"  ${pc.model==='claude-3-5-haiku-20241022'?'selected':''}>claude-3-5-haiku-20241022 (Cheapest)</option>
+        <option value="claude-3-5-sonnet-20241022" ${pc.model==='claude-3-5-sonnet-20241022'?'selected':''}>claude-3-5-sonnet-20241022 (Best)</option>
+      </select></div>`;
+  }
+  if(p==='openai'){
+    html+=`<div class="input-group"><label>Model</label>
+      <select class="input" id="provider-model-input">
+        <option value="gpt-4o-mini" ${pc.model==='gpt-4o-mini'?'selected':''}>gpt-4o-mini (~$0.0005/Q)</option>
+        <option value="gpt-4o"      ${pc.model==='gpt-4o'?'selected':''}>gpt-4o (~$0.005/Q)</option>
+      </select></div>`;
+  }
+  return html;
+}
+
+function selectProvider(key){
+  CFG.activeProvider=key;
+  document.querySelectorAll('.provider-card').forEach((c,i)=>c.classList.toggle('active',Object.keys(PROVIDERS)[i]===key));
+  document.getElementById('provider-key-section').innerHTML=renderProviderKeyFields();
+}
+
+function saveSettingsModal(){
+  const p=CFG.activeProvider;if(!CFG[p])CFG[p]={};
+  CFG.targetExam=document.getElementById('cfg-exam')?.value||'GMAT';
+  CFG.targetScore=parseInt(document.getElementById('cfg-score')?.value)||700;
+  if(p==='local'){
+    const urlInput=document.getElementById('local-url-input');
+    const modelInput=document.getElementById('local-model-input');
+    const formatInput=document.getElementById('local-format-input');
+    const keyInput=document.getElementById('provider-key-input');
+    if(urlInput)CFG.local.baseUrl=urlInput.value.trim().replace(/\/$/,'');
+    if(modelInput)CFG.local.model=modelInput.value.trim();
+    if(formatInput)CFG.local.format=formatInput.value;
+    if(keyInput)CFG.local.key=keyInput.value.trim();
+  }else{
+    const keyInput=document.getElementById('provider-key-input');
+    const modelInput=document.getElementById('provider-model-input');
+    if(keyInput)CFG[p].key=keyInput.value.trim();
+    if(modelInput)CFG[p].model=modelInput.value;
+  }
+  CFG.bankEnabled=document.getElementById('bank-toggle')?.checked??true;
+  saveSettings(CFG);
+  document.getElementById('settings-modal')?.remove();
+  updateProviderPill();
+  renderPage();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM — SETUP SCREEN
+═══════════════════════════════════════════════════════════ */
+async function renderMockSetup(c){
+  const history=await apiMockHistory();
+  const localHistory=S.mock.mockHistory||[];
+  const allHistory=[...history,...localHistory].sort((a,b)=>(b.date||0)-(a.date||0)).slice(0,5);
+
+  c.innerHTML=`
+  <div style="max-width:660px;margin:0 auto">
+    <div class="mock-score-card">
+      <div style="font-size:1.5rem;font-weight:800;margin-bottom:4px">🎯 Full Mock Exam</div>
+      <p style="opacity:.85;font-size:.9rem">Simulates real test day — timed sections, no going back, no instant feedback.</p>
+    </div>
+
+    <div class="card card-p" style="margin-bottom:16px">
+      <h3 style="margin-bottom:14px">Choose Exam</h3>
+      <div class="grid-2">
+        <div class="card card-hover ${S.mock.exam==='GMAT'?'card-selected':''}" style="padding:16px;border-width:1.5px" onclick="S.mock.exam='GMAT';renderMockSetup(document.getElementById('page-content'))">
+          <div style="font-size:1.4rem;margin-bottom:6px">🎯</div>
+          <div style="font-weight:700">GMAT Focus Edition</div>
+          <div style="font-size:.78rem;color:var(--text3);margin-top:4px">3 sections · 64 questions · 2h 15min</div>
+        </div>
+        <div class="card card-hover ${S.mock.exam==='GRE'?'card-selected':''}" style="padding:16px;border-width:1.5px" onclick="S.mock.exam='GRE';renderMockSetup(document.getElementById('page-content'))">
+          <div style="font-size:1.4rem;margin-bottom:6px">📐</div>
+          <div style="font-weight:700">GRE General Test</div>
+          <div style="font-size:.78rem;color:var(--text3);margin-top:4px">4 stages · 54 questions · ~1h 28min · MST adaptive</div>
+        </div>
+      </div>
+    </div>
+
+    ${S.mock.exam==='GMAT'?`
+    <div class="card card-p" style="margin-bottom:16px">
+      <h3 style="margin-bottom:6px">Section Order</h3>
+      <p style="font-size:.8rem;color:var(--text3);margin-bottom:14px">On the real GMAT Focus, you can choose the order. Click to arrange yours.</p>
+      <div id="section-order-picker">${renderSectionOrderPicker()}</div>
+    </div>`:`
+    <div class="card card-p" style="margin-bottom:16px">
+      <h3 style="margin-bottom:8px">GRE Multi-Stage Testing (MST)</h3>
+      <p style="font-size:.85rem;color:var(--text2);margin-bottom:14px">Your performance in Stage 1 of each section determines the difficulty of Stage 2.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${['QUANT_1','VERBAL_1','QUANT_2','VERBAL_2'].map(k=>{const s=MOCK_SECTIONS.GRE[k];return`
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--surface2);border-radius:var(--r-sm)">
+          <span style="font-size:1rem">${s.icon}</span>
+          <div style="flex:1"><div style="font-weight:600;font-size:.875rem">${s.label}</div><div style="font-size:.75rem;color:var(--text3)">${s.desc}</div></div>
+          ${s.stage===2?'<span class="badge badge-purple">Adaptive</span>':'<span class="badge badge-blue">Fixed</span>'}
+        </div>`}).join('')}
+      </div>
+    </div>`}
+
+    <div class="card card-p" style="margin-bottom:20px;background:var(--warn-l);border-color:var(--warn-m)">
+      <h3 style="margin-bottom:10px;color:var(--warn)">⚠️ Real Test Conditions</h3>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:.875rem;color:var(--text2)">
+        <div>⏱️ <strong>Hard section timer</strong> — section ends when time runs out</div>
+        <div>🚫 <strong>No going back</strong> — once you move to the next question, you cannot return</div>
+        <div>🙈 <strong>No instant feedback</strong> — answers and explanations shown only after all sections</div>
+        <div>🚩 <strong>Flagging allowed</strong> — flag questions to review at section end (within time)</div>
+        <div>☕ <strong>10-min break</strong> offered between sections ${S.mock.exam==='GMAT'?'(GMAT)':'(optional)'}</div>
+      </div>
+    </div>
+
+    ${getActiveKey()?'':`<div class="error-box" style="margin-bottom:16px"><strong>No AI provider configured.</strong><button class="btn btn-sm btn-outline" style="margin-top:8px;border-color:var(--danger);color:var(--danger)" onclick="showSettingsModal()">Open Settings</button></div>`}
+
+    <button class="btn btn-primary btn-lg" style="width:100%" onclick="startMockExam()" ${getActiveKey()?'':'disabled'}>
+      🚀 Start Mock Exam
+    </button>
+
+    ${allHistory.length?`
+    <div class="card" style="margin-top:24px">
+      <div style="padding:16px 18px;border-bottom:1px solid var(--border)"><h3>Previous Mock Scores</h3></div>
+      <div style="padding:8px 18px">
+        ${allHistory.map(h=>`
+        <div class="mock-history-row">
+          <div style="flex:0 0 80px;font-size:.75rem;color:var(--text3)">${h.examLabel||h.exam}</div>
+          <div style="flex:1;font-weight:700;font-size:1rem;color:var(--primary)">${h.score||'—'}</div>
+          <div style="font-size:.75rem;color:var(--text3)">${h.accuracy||0}% accuracy</div>
+          <div style="font-size:.72rem;color:var(--text3)">${h.date?new Date(h.date).toLocaleDateString():''}</div>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+  </div>`;
+}
+
+function renderSectionOrderPicker(){
+  const order=S.mock.sectionOrder.length?S.mock.sectionOrder:GMAT_DEFAULT_ORDER;
+  if(!S.mock.sectionOrder.length)S.mock.sectionOrder=[...GMAT_DEFAULT_ORDER];
+  return order.map((key,i)=>{
+    const sec=MOCK_SECTIONS.GMAT[key];
+    return`<div class="section-card selected-order" id="sc-${key}">
+      <div class="row gap-8">
+        <div class="order-num">${i+1}</div>
+        <span style="font-size:1rem">${sec.icon}</span>
+        <div><div style="font-weight:600;font-size:.875rem">${sec.label}</div><div style="font-size:.75rem;color:var(--text3)">${sec.desc}</div></div>
+      </div>
+      <div class="row gap-8">
+        ${i>0?`<button class="btn btn-ghost btn-icon btn-sm" onclick="moveMockSection(${i},-1)">▲</button>`:'<div style="width:28px"></div>'}
+        ${i<order.length-1?`<button class="btn btn-ghost btn-icon btn-sm" onclick="moveMockSection(${i},1)">▼</button>`:'<div style="width:28px"></div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function moveMockSection(idx,dir){
+  const o=S.mock.sectionOrder;
+  const target=idx+dir;
+  if(target<0||target>=o.length)return;
+  [o[idx],o[target]]=[o[target],o[idx]];
+  document.getElementById('section-order-picker').innerHTML=renderSectionOrderPicker();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM — SESSION START
+═══════════════════════════════════════════════════════════ */
+async function startMockExam(){
+  if(!getActiveKey()){showSettingsModal(true);return;}
+  const m=S.mock;
+  m.active=true;
+  m.aiClient=new AIClient(CFG);
+  m.prefetchQueue=[];m.isPrefetching=false;
+  m.sections={};
+  m.startedAt=Date.now();
+
+  if(m.exam==='GMAT'){
+    if(!m.sectionOrder.length)m.sectionOrder=[...GMAT_DEFAULT_ORDER];
+    m.sectionIdx=0;
+    await _startMockSection(m.sectionOrder[0]);
+  }else{
+    // GRE: fixed order QUANT_1 → VERBAL_1 → QUANT_2 → VERBAL_2
+    m.sectionOrder=['QUANT_1','VERBAL_1','QUANT_2','VERBAL_2'];
+    m.sectionIdx=0;
+    await _startMockSection('QUANT_1');
+  }
+}
+
+async function _startMockSection(sectionKey){
+  const m=S.mock;
+  const examKey=m.exam==='GMAT'?'GMAT':'GRE';
+  const secCfg=MOCK_SECTIONS[examKey][sectionKey];
+  m.questions=[];m.answers=[];m.current=0;
+  m.prefetchQueue=[];
+
+  // For GRE stage 2: pick difficulty based on stage 1 result
+  if(m.exam==='GRE'&&secCfg.stage===2){
+    const stage1Key=secCfg.subject+'_1';
+    const stage1=m.sections[stage1Key]||{};
+    const s1acc=(stage1.correct||0)/(stage1.total||1);
+    m._greDifficulty=s1acc>=0.5?'Hard':'Easy';
+  }else{
+    m._greDifficulty='Medium';
+  }
+
+  m._currentSectionKey=sectionKey;
+  m._currentSectionCfg=secCfg;
+  m.timeLeft=secCfg.timeSecs;
+
+  // For GMAT mock, section maps to real GMAT section keys (QUANT/VERBAL/DI)
+  // For GRE, map QUANT_1/QUANT_2 → QUANT, VERBAL_1/VERBAL_2 → VERBAL
+  m._sectionKey=m.exam==='GRE'?secCfg.subject:sectionKey;
+
+  // Show exam setup title
+  S.page='mock-exam';
+  document.getElementById('page-title').textContent='Mock Exam — In Progress';
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+
+  renderMockLoading(`Loading ${secCfg.label}…`);
+  try{
+    const q=await _mockGenerateQuestion();
+    m.questions.push(q);
+    m.questionStartTime=Date.now();
+    _startSectionTimer();
+    renderMockScreen();
+    _mockPrefetch();_mockPrefetch();
+  }catch(e){
+    document.getElementById('page-content').innerHTML=`<div class="error-box"><strong>Failed to load:</strong> ${e.message}<div style="margin-top:10px"><button class="btn btn-outline" onclick="nav('mock')">← Back</button></div></div>`;
+  }
+}
+
+function renderMockLoading(msg){
+  const c=document.getElementById('page-content');
+  c.innerHTML=`<div class="exam-wrap" style="justify-content:center;align-items:center">
+    <div class="loading-card"><div class="spinner"></div>
+      <p style="font-weight:600">${msg}</p>
+      <p style="font-size:.8rem;margin-top:4px">Using ${PROVIDERS[CFG.activeProvider]?.name}</p>
+    </div></div>`;
+}
+
+/* ── Mock question generation ── */
+async function _mockGenerateQuestion(){
+  const m=S.mock;
+  const examKey=m.exam==='GMAT'?'GMAT':'GRE';
+  const secCfg=m._currentSectionCfg;
+  const sectionKey=m._sectionKey;
+
+  // Pick type from section weights
+  const r=Math.random();let cum=0;let qType=secCfg.types[0];
+  for(let i=0;i<secCfg.types.length;i++){cum+=secCfg.weights[i];if(r<=cum){qType=secCfg.types[i];break;}}
+
+  // Difficulty: GRE stage 2 uses m._greDifficulty; others use Medium (not adaptive during mock)
+  const difficulty=m.exam==='GRE'?m._greDifficulty:'Medium';
+
+  // Try bank first
+  if(CFG.bankEnabled){
+    try{
+      const banked=await BANK.getForSlot(m.exam,sectionKey,qType,difficulty);
+      if(banked){await BANK.markUsed(banked.id);return{...banked.content,_fromBank:true};}
+    }catch{}
+  }
+
+  let prompt=buildPrompt(m.exam,sectionKey,qType,difficulty,null);
+  const recentTopics=m.questions.slice(-4).map(q=>q.concept||q.stem||'').filter(Boolean).join(' | ');
+  if(recentTopics)prompt+=`\n\nIMPORTANT: Generate a COMPLETELY DIFFERENT question. Do NOT reuse: ${recentTopics}`;
+  const q=await m.aiClient.generate(prompt);
+  q.type=q.type||qType;q.difficulty=q.difficulty||difficulty;q._fromBank=false;
+  if(CFG.bankEnabled){BANK.add(m.exam,sectionKey,q).catch(()=>{});apiBankSave(m.exam,sectionKey,q);}
+  return q;
+}
+
+async function _mockPrefetch(){
+  const m=S.mock;
+  if(m.isPrefetching||m.prefetchQueue.length>=2)return;
+  m.isPrefetching=true;
+  try{m.prefetchQueue.push(await _mockGenerateQuestion());}catch{}
+  finally{m.isPrefetching=false;}
+}
+
+async function _mockGetNextQ(){
+  const m=S.mock;
+  if(m.prefetchQueue.length>0){const q=m.prefetchQueue.shift();_mockPrefetch();return q;}
+  return _mockGenerateQuestion();
+}
+
+/* ── Section countdown timer ── */
+function _startSectionTimer(){
+  const m=S.mock;
+  clearInterval(m.timerInterval);
+  m.timerInterval=setInterval(()=>{
+    m.timeLeft--;
+    _updateSectionTimerDisplay();
+    if(m.timeLeft<=0){
+      clearInterval(m.timerInterval);
+      _autoSubmitSection();
+    }
+  },1000);
+}
+
+function _updateSectionTimerDisplay(){
+  const m=S.mock;
+  const el=document.getElementById('mock-section-timer');if(!el)return;
+  const mins=Math.floor(m.timeLeft/60),secs=m.timeLeft%60;
+  el.textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  if(m.timeLeft<=60)el.className='section-timer critical';
+  else if(m.timeLeft<=300)el.className='section-timer warn';
+  else el.className='section-timer';
+}
+
+function _autoSubmitSection(){
+  // Time ran out — record all unanswered as skipped then finish section
+  const m=S.mock;
+  for(let i=0;i<m.questions.length;i++){
+    if(!m.answers[i])m.answers[i]={skipped:true};
+  }
+  _finishSection(true);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM — QUESTION SCREEN
+═══════════════════════════════════════════════════════════ */
+function renderMockScreen(){
+  if(S.page!=='mock-exam')return;
+  const m=S.mock;
+  const q=m.questions[m.current];
+  if(!q){renderMockLoading('Loading question…');return;}
+  const a=m.answers[m.current]||{};
+  const secCfg=m._currentSectionCfg;
+  const totalQ=secCfg.questions;
+  const pct=Math.round(m.current/totalQ*100);
+  const hasSelection=q.type==='TPA'?!!(a.selected1&&a.selected2):q.type==='SE'?!!(a.selectedSE&&a.selectedSE.length===2):!!a.selected;
+  const isLastQ=m.current===totalQ-1;
+
+  document.getElementById('page-content').innerHTML=`
+  <div class="exam-wrap">
+    <div class="exam-hdr">
+      <div class="row gap-8">
+        <span class="mock-badge">🎯 MOCK</span>
+        <span class="q-counter">Q <span>${m.current+1}</span> / ${totalQ}</span>
+        <span class="badge badge-blue">${secCfg.label}</span>
+        <span class="source-tag ${q._fromBank?'source-bank':'source-ai'}">${q._fromBank?'📦 Bank':'✨ AI'}</span>
+      </div>
+      <div class="row gap-8">
+        <span id="mock-section-timer" class="section-timer">--:--</span>
+        <button id="mock-flag-btn" class="btn btn-ghost btn-icon flag-btn ${a.flagged?'flagged':''}" onclick="mockToggleFlag()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="${a.flagged?'var(--warn)':'none'}" stroke="${a.flagged?'var(--warn)':'currentColor'}" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </button>
+        <button class="btn btn-ghost btn-icon" onclick="openMockNavigator()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="exam-body">
+      <div id="mock-error" class="error-box" style="display:none;max-width:740px;margin:0 auto 16px"></div>
+      <div class="question-card">
+        <div class="q-meta">
+          <span class="q-type-badge">${TYPE_LABELS[q.type]||q.type}</span>
+          <!-- No difficulty shown in mock mode — it would reveal adaptivity -->
+        </div>
+        ${buildQuestionBody(q,a)}
+        <div id="mock-choices-container">${_mockBuildChoicesHTML(q,a)}</div>
+      </div>
+      <div id="mock-q-loading" class="loading-card" style="display:none;max-width:740px;margin:24px auto 0">
+        <div class="spinner"></div><p>Loading next question…</p>
+      </div>
+    </div>
+
+    <div class="exam-ftr">
+      <!-- No Prev button in mock mode -->
+      <div class="row gap-8">
+        <div class="ftr-prog">
+          <div class="ftr-pct">${pct}% through section</div>
+          <div class="mock-progress-track"><div class="mock-progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+      <div class="row gap-8">
+        <button class="btn btn-outline btn-sm" onclick="mockExitConfirm()" style="color:var(--danger);border-color:var(--danger)">
+          Quit
+        </button>
+        <button class="btn ${isLastQ?'btn-success':'btn-primary'}" id="mock-next-btn"
+          onclick="mockHandleNext()" ${!hasSelection&&!a.skipped?'disabled':''}>
+          ${isLastQ?`Finish Section ✓`:`Next <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>`}
+        </button>
+      </div>
+    </div>
+  </div>`;
+  _updateSectionTimerDisplay();
+  _updateMockNavDots();
+  _restartMockQTimer();
+}
+
+/* Mock choices — same rendering but no correct/wrong reveal, mock handlers */
+function _mockBuildChoicesHTML(q,a){
+  const fakeA={...a,checked:false};
+  return buildChoicesHTML(q,fakeA,true);
+}
+
+/* Mock selection handlers — delegate to standard ones but use mock state */
+function mockSelectChoice(letter){
+  const m=S.mock;
+  if(!m.answers[m.current])m.answers[m.current]={};
+  m.answers[m.current].selected=letter;
+  _mockRenderChoices();_updateMockNextBtn();
+}
+function mockSelectTPA(col,letter){
+  const m=S.mock;
+  if(!m.answers[m.current])m.answers[m.current]={};
+  if(col===1)m.answers[m.current].selected1=letter;else m.answers[m.current].selected2=letter;
+  _mockRenderChoices();_updateMockNextBtn();
+}
+function mockSelectSE(letter){
+  const m=S.mock;
+  if(!m.answers[m.current])m.answers[m.current]={};
+  const a=m.answers[m.current];
+  if(!a.selectedSE)a.selectedSE=[];
+  const idx=a.selectedSE.indexOf(letter);
+  if(idx>-1)a.selectedSE.splice(idx,1);else if(a.selectedSE.length<2)a.selectedSE.push(letter);
+  _mockRenderChoices();_updateMockNextBtn();
+}
+function mockSelectTCBlank(blank,letter){
+  const m=S.mock;
+  if(!m.answers[m.current])m.answers[m.current]={};
+  if(blank===1)m.answers[m.current].selected=letter;else m.answers[m.current][`selected${blank}`]=letter;
+  _mockRenderChoices();_updateMockNextBtn();
+}
+function _mockRenderChoices(){
+  const m=S.mock;const c=document.getElementById('mock-choices-container');if(!c)return;
+  c.innerHTML=_mockBuildChoicesHTML(m.questions[m.current],m.answers[m.current]||{});
+}
+function _updateMockNextBtn(){
+  const m=S.mock;const q=m.questions[m.current];const a=m.answers[m.current]||{};
+  const btn=document.getElementById('mock-next-btn');if(!btn)return;
+  let has;
+  if(q.type==='TPA')has=!!(a.selected1&&a.selected2);
+  else if(q.type==='SE')has=!!(a.selectedSE&&a.selectedSE.length===2);
+  else has=!!a.selected;
+  btn.disabled=!has&&!a.skipped;
+}
+function mockToggleFlag(){
+  const m=S.mock;
+  if(!m.answers[m.current])m.answers[m.current]={};
+  m.answers[m.current].flagged=!m.answers[m.current].flagged;
+  const btn=document.getElementById('mock-flag-btn');
+  if(btn){const f=m.answers[m.current].flagged;btn.classList.toggle('flagged',f);
+    btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" fill="${f?'var(--warn)':'none'}" stroke="${f?'var(--warn)':'currentColor'}" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>`;
+  }
+  _updateMockNavDots();
+}
+function _restartMockQTimer(){
+  clearInterval(S._mockQTimer);
+  S._mockQTimer=setInterval(()=>{
+    const m=S.mock;
+    const el=document.getElementById('mock-section-timer');if(!el)return;
+    const mins=Math.floor(m.timeLeft/60),secs=m.timeLeft%60;
+    el.textContent=`${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+    if(m.timeLeft<=60)el.className='section-timer critical';
+    else if(m.timeLeft<=300)el.className='section-timer warn';
+    else el.className='section-timer';
+  },500);
+}
+
+/* Mock navigator — shows answered/flagged but NOT correct/wrong */
+function openMockNavigator(){document.getElementById('nav-panel').classList.add('open');document.getElementById('nav-overlay').style.display='block';}
+function _updateMockNavDots(){
+  const c=document.getElementById('nav-dots-container');if(!c)return;
+  const m=S.mock;const total=m._currentSectionCfg?.questions||m.questions.length;
+  let html='';
+  for(let i=0;i<total;i++){
+    const a=m.answers[i]||{};
+    let cls='nav-dot';
+    if(i===m.current)cls+=' current';
+    else if(a.selected||a.selected1||a.selectedSE)cls+=' mock-answered';
+    else if(a.flagged)cls+=' flagged-dot';
+    // note: no correct/wrong classes in mock mode
+    const onclick=i<m.questions.length?`mockJumpTo(${i})`:'';
+    html+=`<div class="${cls}" ${onclick?`onclick="${onclick}"`:''} style="${!onclick?'opacity:.4;cursor:default':''}">${i+1}</div>`;
+  }
+  // Override legend for mock mode
+  const legend=document.querySelector('#nav-panel>div:last-child>div:last-child');
+  if(legend)legend.innerHTML=`
+    <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary)"></div>Current</div>
+    <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--primary-l);border:1.5px solid var(--primary-m)"></div>Answered</div>
+    <div class="row" style="gap:7px"><div style="width:12px;height:12px;border-radius:3px;background:var(--warn-l);border:1.5px solid var(--warn)"></div>Flagged</div>
+    <p style="font-size:.72rem;color:var(--text3);margin-top:6px">Correct/Wrong hidden during Mock</p>`;
+  c.innerHTML=html;
+}
+function mockJumpTo(idx){
+  // In mock mode you CAN jump forward/backward within the current section (before submitting)
+  // This mirrors the real GMAT/GRE behaviour where you can review within the section
+  const m=S.mock;
+  if(idx<0||idx>=m.questions.length)return;
+  m.current=idx;m.questionStartTime=Date.now();
+  closeNavigator();renderMockScreen();
+}
+
+/* Mock Next / finish section */
+async function mockHandleNext(){
+  const m=S.mock;
+  const secCfg=m._currentSectionCfg;
+  if(!m.answers[m.current])m.answers[m.current]={skipped:true};
+  if(m.current<secCfg.questions-1){
+    if(m.current<m.questions.length-1){
+      m.current++;m.questionStartTime=Date.now();renderMockScreen();
+      if(m.current>=m.questions.length-2&&m.questions.length<secCfg.questions)_loadNextMockQ();
+    }else{
+      await _loadNextMockQ();
+    }
+  }else{
+    _finishSection(false);
+  }
+}
+
+async function _loadNextMockQ(){
+  const m=S.mock;
+  const el=document.getElementById('mock-q-loading');if(el)el.style.display='flex';
+  try{
+    m.questions.push(await _mockGetNextQ());
+    m.current=m.questions.length-1;
+    m.questionStartTime=Date.now();
+    renderMockScreen();
+    if(m.questions.length<m._currentSectionCfg.questions)_mockPrefetch();
+  }catch(e){
+    if(el)el.style.display='none';
+    const err=document.getElementById('mock-error');
+    if(err){err.textContent='Failed to generate question: '+e.message;err.style.display='block';}
+  }
+}
+
+function mockExitConfirm(){
+  if(confirm('Quit the Mock Exam? All progress will be lost.')){mockCleanup();nav('mock');}
+}
+function mockCleanup(){
+  const m=S.mock;
+  clearInterval(m.timerInterval);clearInterval(S._mockQTimer);
+  m.active=false;m.breakActive=false;
+  clearInterval(m.breakInterval);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM — FINISH SECTION + BREAK
+═══════════════════════════════════════════════════════════ */
+function _finishSection(timeUp){
+  const m=S.mock;
+  clearInterval(m.timerInterval);clearInterval(S._mockQTimer);
+
+  // Grade this section
+  const secCfg=m._currentSectionCfg;
+  let correct=0,total=0;
+  m.questions.forEach((q,i)=>{
+    const a=m.answers[i]||{};if(a.skipped)return;
+    total++;
+    let c=false;
+    if(q.type==='TPA')c=a.selected1===q.answer1&&a.selected2===q.answer2;
+    else if(q.type==='SE')c=(a.selectedSE||[]).sort().join('')===(q.answers||[]).sort().join('');
+    else if(q.type==='TC')c=(a.selected||'')===q.answer1;
+    else c=a.selected===q.answer;
+    if(c)correct++;
+    // record to progress
+    apiProgressPost(m.exam,m._sectionKey,{...q,correct:c,timeTaken:0});
+  });
+
+  m.sections[m._currentSectionKey]={
+    questions:[...m.questions],answers:[...m.answers],
+    correct,total,timeUp,timeSecs:secCfg.timeSecs-m.timeLeft
+  };
+
+  const nextIdx=m.sectionIdx+1;
+  const isLast=nextIdx>=m.sectionOrder.length;
+
+  if(isLast){
+    _finishMockExam();
+  }else{
+    // Show break screen
+    m.sectionIdx=nextIdx;
+    S.page='mock-break';
+    document.getElementById('page-title').textContent='Section Break';
+    m.breakActive=true;
+    m.breakTimeLeft=BREAK_SECS;
+    _renderBreakInner(false);
+    m.breakInterval=setInterval(()=>{
+      m.breakTimeLeft--;
+      _renderBreakInner(false);
+      if(m.breakTimeLeft<=0){clearInterval(m.breakInterval);m.breakActive=false;_proceedAfterBreak();}
+    },1000);
+  }
+}
+
+function renderBreakScreen(){
+  _renderBreakInner(true);
+}
+
+function _renderBreakInner(full){
+  const m=S.mock;
+  const c=document.getElementById('page-content');
+  const nextKey=m.sectionOrder[m.sectionIdx];
+  const examKey=m.exam==='GMAT'?'GMAT':'GRE';
+  const nextSec=MOCK_SECTIONS[examKey][nextKey];
+  const secs=m.breakTimeLeft;
+  const mins=Math.floor(secs/60),s=secs%60;
+  const doneIdx=m.sectionIdx-1;
+  const doneKey=m.sectionOrder[doneIdx];
+  const doneData=m.sections[doneKey]||{};
+
+  c.innerHTML=`
+  <div class="section-break">
+    <div class="section-break-card">
+      <div style="font-size:2.5rem;margin-bottom:8px">☕</div>
+      <h2 style="margin-bottom:6px">Section Complete!</h2>
+      <p style="font-size:.875rem;margin-bottom:6px">You finished <strong>${MOCK_SECTIONS[examKey][doneKey]?.label||doneKey}</strong></p>
+      <p style="font-size:.82rem;color:var(--text3);margin-bottom:20px">Next up: <strong>${nextSec.label}</strong> · ${nextSec.desc}</p>
+      <div class="break-timer">${String(mins).padStart(2,'0')}:${String(s).padStart(2,'0')}</div>
+      <p style="font-size:.78rem;color:var(--text3);margin-bottom:20px">Break ends automatically — or skip to start now.</p>
+      <div class="row" style="justify-content:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" onclick="_proceedAfterBreak()">Start Next Section →</button>
+        <button class="btn btn-outline btn-lg" onclick="mockExitConfirm()">Quit Exam</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function _proceedAfterBreak(){
+  const m=S.mock;
+  clearInterval(m.breakInterval);m.breakActive=false;
+  const nextKey=m.sectionOrder[m.sectionIdx];
+  await _startMockSection(nextKey);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MOCK EXAM — SCORING + RESULTS
+═══════════════════════════════════════════════════════════ */
+function _calcSectionScore(exam,correct,total){
+  const acc=total>0?correct/total:0;
+  if(exam==='GMAT'){
+    // GMAT section scale 60–90
+    return Math.round(60+acc*30);
+  }else{
+    // GRE section scale 130–170
+    return Math.round(130+acc*40);
+  }
+}
+function _calcGMATComposite(qScore,vScore,diScore){
+  // GMAT Focus composite: each section 60-90; composite 205-805
+  const raw=(qScore+vScore+diScore-180); // 0-90 range
+  return Math.round(205+(raw/90)*600);
+}
+function _calcGREScore(subject, s1correct, s1total, s2correct, s2total, s2difficulty){
+  const s1score=_calcSectionScore('GRE',s1correct,s1total);
+  const s2score=_calcSectionScore('GRE',s2correct,s2total);
+  // Stage 2 Hard is harder → weight it more; Easy → weight less
+  const w=s2difficulty==='Hard'?0.6:0.4;
+  return Math.round(s1score*(1-w)+s2score*w);
+}
+
+function _finishMockExam(){
+  const m=S.mock;
+  clearInterval(m.timerInterval);clearInterval(S._mockQTimer);
+
+  let resultPayload={exam:m.exam,date:Date.now(),sections:{}};
+  let score,accuracy=0,totalQ=0,totalC=0;
+
+  if(m.exam==='GMAT'){
+    const qD=m.sections['QUANT']||{};
+    const vD=m.sections['VERBAL']||{};
+    const dD=m.sections['DI']||{};
+    const qS=_calcSectionScore('GMAT',qD.correct||0,qD.total||1);
+    const vS=_calcSectionScore('GMAT',vD.correct||0,vD.total||1);
+    const dS=_calcSectionScore('GMAT',dD.correct||0,dD.total||1);
+    score=_calcGMATComposite(qS,vS,dS);
+    resultPayload.sections={QUANT:{score:qS,...qD},VERBAL:{score:vS,...vD},DI:{score:dS,...dD}};
+    resultPayload.sectionScores={QUANT:qS,VERBAL:vS,DI:dS};
+    totalQ=(qD.total||0)+(vD.total||0)+(dD.total||0);
+    totalC=(qD.correct||0)+(vD.correct||0)+(dD.correct||0);
+  }else{
+    const q1=m.sections['QUANT_1']||{};
+    const v1=m.sections['VERBAL_1']||{};
+    const q2=m.sections['QUANT_2']||{};
+    const v2=m.sections['VERBAL_2']||{};
+    const qScore=_calcGREScore('QUANT',q1.correct||0,q1.total||1,q2.correct||0,q2.total||1,m._greDifficulty);
+    const vScore=_calcGREScore('VERBAL',v1.correct||0,v1.total||1,v2.correct||0,v2.total||1,m._greDifficulty);
+    score={quant:qScore,verbal:vScore};
+    resultPayload.sections={QUANT_1:q1,VERBAL_1:v1,QUANT_2:q2,VERBAL_2:v2};
+    resultPayload.greScores={quant:qScore,verbal:vScore};
+    totalQ=(q1.total||0)+(v1.total||0)+(q2.total||0)+(v2.total||0);
+    totalC=(q1.correct||0)+(v1.correct||0)+(q2.correct||0)+(v2.correct||0);
+  }
+
+  accuracy=totalQ>0?Math.round(totalC/totalQ*100):0;
+  resultPayload.score=typeof score==='object'?`Q:${score.quant} V:${score.verbal}`:score;
+  resultPayload.accuracy=accuracy;
+  resultPayload.examLabel=EXAMS[m.exam].label;
+
+  // Save to local history
+  m.mockHistory.unshift(resultPayload);
+  apiMockSave(resultPayload);
+
+  m._lastResult=resultPayload;
+  m.active=false;
+  S.page='mock-results';
+  document.getElementById('page-title').textContent='Mock Exam Results';
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  document.getElementById('nav-mock')?.classList.add('active');
+  renderMockResults(document.getElementById('page-content'));
+}
+
+function renderMockResults(c){
+  const m=S.mock;
+  const r=m._lastResult;
+  if(!r){c.innerHTML=`<div class="empty-state"><h3>No mock results</h3><button class="btn btn-primary" style="margin-top:12px" onclick="nav('mock')">Take a Mock Exam</button></div>`;return;}
+
+  let scoreHtml='';
+  if(r.exam==='GMAT'){
+    const composite=typeof r.score==='number'?r.score:_calcGMATComposite(r.sectionScores.QUANT,r.sectionScores.VERBAL,r.sectionScores.DI);
+    scoreHtml=`
+    <div class="mock-score-card">
+      <div class="mock-composite-lbl">GMAT Focus Composite Score</div>
+      <div class="mock-composite">${composite}</div>
+      <div style="font-size:.82rem;opacity:.75;margin-top:6px">Scale: 205–805 · ${r.accuracy}% accuracy</div>
+    </div>
+    <div class="card card-p" style="margin-bottom:20px">
+      <h3 style="margin-bottom:14px">Section Scores</h3>
+      ${['QUANT','VERBAL','DI'].map(k=>{
+        const d=r.sections?.[k]||{};const sc=r.sectionScores?.[k]||60;
+        const pct=Math.round((sc-60)/30*100);
+        const color=pct>=70?'var(--success)':pct>=40?'var(--warn)':'var(--danger)';
+        return`<div class="section-score-row">
+          <div style="flex:0 0 130px"><span style="font-size:1rem">${MOCK_SECTIONS.GMAT[k].icon}</span> <strong>${MOCK_SECTIONS.GMAT[k].label}</strong></div>
+          <div style="flex:1"><div class="prog-bar" style="margin:0 12px"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div></div>
+          <div style="font-size:1.1rem;font-weight:800;color:${color};min-width:38px;text-align:right">${sc}</div>
+          <div style="font-size:.78rem;color:var(--text3);min-width:70px;text-align:right">${d.correct||0}/${d.total||0} correct</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }else{
+    const gs=r.greScores||{quant:150,verbal:150};
+    scoreHtml=`
+    <div class="gre-score-grid" style="margin-bottom:20px">
+      <div class="gre-score-cell">
+        <div class="gre-score-val">${gs.quant||'—'}</div>
+        <div class="gre-score-lbl">Σ Quantitative</div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:6px">Scale 130–170</div>
+      </div>
+      <div class="gre-score-cell">
+        <div class="gre-score-val">${gs.verbal||'—'}</div>
+        <div class="gre-score-lbl">📖 Verbal</div>
+        <div style="font-size:.72rem;color:var(--text3);margin-top:6px">Scale 130–170</div>
+      </div>
+    </div>
+    <div class="card card-p" style="margin-bottom:20px">
+      <h3 style="margin-bottom:14px">Stage Breakdown</h3>
+      ${['QUANT_1','VERBAL_1','QUANT_2','VERBAL_2'].map(k=>{
+        const d=r.sections?.[k]||{};const cfg=MOCK_SECTIONS.GRE[k];
+        const acc=d.total>0?Math.round(d.correct/d.total*100):0;
+        const color=acc>=70?'var(--success)':acc>=50?'var(--warn)':'var(--danger)';
+        return`<div class="section-score-row">
+          <div style="flex:0 0 200px"><span>${cfg.icon}</span> <strong style="font-size:.875rem">${cfg.label}</strong></div>
+          <div style="flex:1"><div class="prog-bar" style="margin:0 12px"><div class="prog-fill" style="width:${acc}%;background:${color}"></div></div></div>
+          <div style="font-size:.9rem;font-weight:700;color:${color};min-width:38px;text-align:right">${acc}%</div>
+          <div style="font-size:.78rem;color:var(--text3);min-width:70px;text-align:right">${d.correct||0}/${d.total||0}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  // Full Q&A review — now unlock explanations!
+  const allQA=[];
+  Object.values(r.sections||{}).forEach(sec=>{
+    (sec.questions||[]).forEach((q,i)=>{
+      const a=(sec.answers||[])[i]||{};
+      let correct=false;
+      if(q.type==='TPA')correct=a.selected1===q.answer1&&a.selected2===q.answer2;
+      else if(q.type==='SE')correct=(a.selectedSE||[]).sort().join('')===(q.answers||[]).sort().join('');
+      else if(q.type==='TC')correct=(a.selected||'')===q.answer1;
+      else correct=a.selected===q.answer;
+      allQA.push({q,a:{...a,correct,checked:true}});
+    });
+  });
+
+  c.innerHTML=`
+  <div style="max-width:740px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+      <h2>${r.examLabel||r.exam} — Results</h2>
+      <span style="font-size:.78rem;color:var(--text3)">${r.date?new Date(r.date).toLocaleString():''}</span>
+    </div>
+
+    ${scoreHtml}
+
+    <div class="result-stats" style="margin-bottom:24px">
+      <div class="stat-tile accent-blue" style="text-align:center">
+        <div class="st-val">${r.accuracy||0}%</div><div class="st-lbl">Overall Accuracy</div>
+      </div>
+      <div class="stat-tile" style="text-align:center">
+        <div class="st-val">${Object.values(r.sections||{}).reduce((s,d)=>s+(d.correct||0),0)}</div><div class="st-lbl">Correct Answers</div>
+      </div>
+      <div class="stat-tile" style="text-align:center">
+        <div class="st-val">${fmtTime(Object.values(r.sections||{}).reduce((s,d)=>s+(d.timeSecs||0),0))}</div><div class="st-lbl">Time Used</div>
+      </div>
+    </div>
+
+    ${allQA.length?`
+    <div class="card" style="margin-bottom:24px">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+        <h3>Full Question Review <span style="font-size:.78rem;font-weight:400;color:var(--text3)">(explanations now unlocked)</span></h3>
+        <div class="row gap-8">
+          <span class="badge badge-easy">✓ ${allQA.filter(h=>h.a.correct).length}</span>
+          <span class="badge badge-hard">✗ ${allQA.filter(h=>!h.a.correct&&!h.a.skipped).length}</span>
+        </div>
+      </div>
+      <div style="padding:16px">
+        ${allQA.map((h,idx)=>`
+        <div class="review-item ${h.a.skipped?'skipped-r':h.a.correct?'correct-r':'wrong-r'}">
+          <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
+            <div class="row gap-8">
+              <span style="font-size:1rem">${h.a.skipped?'⏭️':h.a.correct?'✅':'❌'}</span>
+              <span class="q-type-badge">${TYPE_LABELS[h.q.type]||h.q.type}</span>
+              ${h.q.concept?`<span style="font-size:.72rem;color:var(--text3)">${h.q.concept}</span>`:''}
+            </div>
+          </div>
+          <p style="font-size:.85rem;margin-top:8px;color:var(--text);font-weight:500;line-height:1.5">${(h.q.stem||'').slice(0,120)}${h.q.stem?.length>120?'…':''}</p>
+          <div class="review-toggle" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+            ▼ Show explanation
+          </div>
+          <div style="display:none;margin-top:8px;padding:12px;background:var(--surface2);border-radius:var(--r-sm);font-size:.82rem;line-height:1.7;color:var(--text2)">
+            ${(h.q.explanation||'No explanation available.').replace(/\n/g,'<br/>')}
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+
+    <div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:32px">
+      <button class="btn btn-primary btn-lg" onclick="nav('mock')">🔁 Take Another Mock</button>
+      <button class="btn btn-outline btn-lg" onclick="nav('analytics')">📊 Analytics</button>
+      <button class="btn btn-outline btn-lg" onclick="nav('dashboard')">🏠 Dashboard</button>
+    </div>
+  </div>`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════════════════════ */
+function diffBadge(d){return`<span class="badge badge-${(d||'medium').toLowerCase()}">${d||'Medium'}</span>`;}
+function fmtTime(s){if(!s)return'0:00';return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+
+function toggleTheme(){
+  const isDark=document.documentElement.dataset.theme==='dark';
+  document.documentElement.dataset.theme=isDark?'light':'dark';
+  document.querySelector('.theme-toggle').textContent=isDark?'🌙':'☀️';
+  localStorage.setItem('gmat_theme',isDark?'light':'dark');
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+/* ── Keyboard shortcuts ── */
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  // Mock exam
+  if(S.page==='mock-exam'){
+    const m=S.mock;const a=m.answers[m.current]||{};const q=m.questions[m.current];if(!q)return;
+    if(e.key==='Enter')mockHandleNext();
+    if(['a','b','c','d','e'].includes(e.key.toLowerCase())){
+      const letter=e.key.toUpperCase();const choices=q.choices||[];
+      if(q.type==='TPA'||q.type==='SE'||q.type==='TC')return;
+      if(choices.some(c=>c.startsWith(letter+')')))mockSelectChoice(letter);
+    }
+    return;
+  }
+  // Practice exam
+  if(S.page!=='exam')return;
+  const a=S.answers[S.current]||{};const q=S.questions[S.current];if(!q)return;
+  if(e.key==='Enter'){if(!a.checked&&(a.selected||a.selected1))checkAnswer();else if(a.checked)handleNext();}
+  if(!a.checked&&['a','b','c','d','e'].includes(e.key.toLowerCase())){
+    const letter=e.key.toUpperCase();const choices=q.choices||[];
+    if(q.type==='TPA'||q.type==='SE'||q.type==='TC')return;
+    if(choices.some(c=>c.startsWith(letter+')')))selectChoice(letter);
+  }
+});
+
+/* ── Responsive: show hamburger on mobile ── */
+function checkMobile(){
+  const sb=document.getElementById('sidebar-toggle');
+  if(window.innerWidth<=768){if(sb)sb.style.display='flex';}
+  else{if(sb)sb.style.display='none';document.getElementById('sidebar').classList.remove('open');}
+}
+window.addEventListener('resize',checkMobile);
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+(function init(){
+  // Restore theme
+  const savedTheme=localStorage.getItem('gmat_theme')||'light';
+  document.documentElement.dataset.theme=savedTheme;
+  document.querySelector('.theme-toggle').textContent=savedTheme==='dark'?'☀️':'🌙';
+
+  checkMobile();
+  updateProviderPill();
+  nav('dashboard');
+})();
+</script>
+</body>
+</html>
