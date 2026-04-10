@@ -1,4 +1,17 @@
 # GMAT & GRE Practice Portal
-# Python 3.9+  —  stdlib only (no extra packages needed)
-# server.py uses only: http.server, socketserver, sqlite3, threading, urllib
-# Run with: python server.py --ollama http://<your-ollama-ip>:11434
+# Python 3.9+
+#
+# SQLite mode (default — zero extra packages):
+#   python server.py --ollama http://<your-ollama-ip>:11434
+#
+# PostgreSQL mode:
+#   pip install psycopg2-binary
+#   python server.py --ollama http://... --db-url "postgresql://user:pass@host:5432/portal"
+#
+# Data migration (SQLite → PostgreSQL, run once):
+#   pip install psycopg2-binary
+#   python migrate_to_postgres.py --pg-url "postgresql://user:pass@host:5432/portal"
+#
+# Required only for PostgreSQL mode:
+psycopg2-binary>=2.9.0
+
